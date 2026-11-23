@@ -74,7 +74,7 @@ export default async function DashboardPage() {
             Dashboard Overview
           </h1>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Status alur dokumen pengadaan tersinkronisasi langsung dengan database PostgreSQL lokal.
+            Status alur dokumen pengadaan tersinkronisasi langsung.
           </p>
         </div>
         <div className="flex items-center gap-3">
