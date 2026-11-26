@@ -5,6 +5,7 @@ export interface DocumentFlowStep {
   code: DocumentFlowCode;
   label: string;
   docNumber?: string;
+  docNumbers?: string[];
   status: 'present' | 'missing';
   date?: string;
   notes?: string;

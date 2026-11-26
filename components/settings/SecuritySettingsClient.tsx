@@ -319,7 +319,7 @@ export default function SecuritySettingsClient() {
             toast.type === 'error'
               ? 'bg-gray-900 text-white dark:bg-[#181115] border-rose-500/50 shadow-rose-950/20'
               : toast.type === 'info'
-              ? 'bg-gray-900 text-white dark:bg-[#101726] border-blue-500/50 shadow-blue-950/20'
+              ? 'bg-gray-900 text-white dark:bg-[#12141A] border-blue-500/50 shadow-blue-950/20'
               : 'bg-gray-900 text-white dark:bg-[#0c1a14] border-emerald-500/40 dark:border-emerald-500/40 shadow-emerald-950/20'
           }`}
         >
@@ -345,22 +345,22 @@ export default function SecuritySettingsClient() {
         {/* Left: Change Password Form */}
         <form
           onSubmit={handlePasswordChange}
-          className="bg-white dark:bg-[#0F172A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs space-y-5 flex flex-col justify-between"
+          className="bg-white dark:bg-[#12141A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs space-y-5 flex flex-col justify-between"
         >
           <div className="space-y-4">
-            <div className="border-b border-gray-100 dark:border-gray-800 pb-3">
-              <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className="border-b border-gray-100 dark:border-white/[0.08] pb-3">
+              <h3 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC] flex items-center gap-2">
                 <Lock className="w-4 h-4 text-blue-600" />
                 Change Password
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
                 Ensure your account uses a strong, unique passphrase.
               </p>
             </div>
 
             {/* Current Password */}
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                 Current Password
               </label>
               <div className="relative">
@@ -370,12 +370,12 @@ export default function SecuritySettingsClient() {
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
                   placeholder="Enter your current password"
-                  className="w-full bg-gray-50 dark:bg-gray-800/80 text-xs p-3 pr-10 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white"
+                  className="w-full bg-gray-50 dark:bg-[#1A1D24]/80 text-xs p-3 pr-10 border border-gray-200 dark:border-white/[0.08] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-[#F8FAFC]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
+                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200 cursor-pointer"
                   title={showCurrentPassword ? 'Hide password' : 'Show password'}
                 >
                   {showCurrentPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -385,7 +385,7 @@ export default function SecuritySettingsClient() {
 
             {/* New Password */}
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                 New Password
               </label>
               <div className="relative">
@@ -395,12 +395,12 @@ export default function SecuritySettingsClient() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                   placeholder="At least 8 characters"
-                  className="w-full bg-gray-50 dark:bg-gray-800/80 text-xs p-3 pr-10 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white"
+                  className="w-full bg-gray-50 dark:bg-[#1A1D24]/80 text-xs p-3 pr-10 border border-gray-200 dark:border-white/[0.08] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-[#F8FAFC]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
+                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200 cursor-pointer"
                   title={showNewPassword ? 'Hide password' : 'Show password'}
                 >
                   {showNewPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -410,7 +410,7 @@ export default function SecuritySettingsClient() {
 
             {/* Confirm New Password */}
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                 Confirm New Password
               </label>
               <div className="relative">
@@ -420,16 +420,16 @@ export default function SecuritySettingsClient() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   placeholder="Re-enter your new password"
-                  className={`w-full bg-gray-50 dark:bg-gray-800/80 text-xs p-3 pr-10 border rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white ${
+                  className={`w-full bg-gray-50 dark:bg-[#1A1D24]/80 text-xs p-3 pr-10 border rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-[#F8FAFC] ${
                     confirmPassword && newPassword !== confirmPassword
                       ? 'border-rose-400 focus:ring-rose-500/20'
-                      : 'border-gray-200 dark:border-gray-700'
+                      : 'border-gray-200 dark:border-white/[0.08]'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
+                  className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200 cursor-pointer"
                   title={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
                   {showConfirmPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -453,14 +453,14 @@ export default function SecuritySettingsClient() {
         </form>
 
         {/* Right: Two-Factor Authentication (2FA) */}
-        <div className="bg-white dark:bg-[#0F172A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs space-y-5 flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#12141A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs space-y-5 flex flex-col justify-between">
           <div>
-            <div className="border-b border-gray-100 dark:border-gray-800 pb-3">
-              <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className="border-b border-gray-100 dark:border-white/[0.08] pb-3">
+              <h3 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC] flex items-center gap-2">
                 <Smartphone className="w-4 h-4 text-emerald-500" />
                 Two-Factor Authentication (2FA)
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
                 Require an additional TOTP verification code from an authenticator app upon login.
               </p>
             </div>
@@ -494,9 +494,9 @@ export default function SecuritySettingsClient() {
 
             {/* 2FA Configuration Panels */}
             <div className="mt-5 space-y-3">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-[#1A1D24]/50 border border-gray-100 dark:border-white/[0.08]">
                 <div>
-                  <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 block">
+                  <span className="text-xs font-semibold text-gray-800 dark:text-neutral-200 block">
                     Authenticator App
                   </span>
                   <span className="text-[11px] text-gray-400">
@@ -512,9 +512,9 @@ export default function SecuritySettingsClient() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-[#1A1D24]/50 border border-gray-100 dark:border-white/[0.08]">
                 <div>
-                  <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 block">
+                  <span className="text-xs font-semibold text-gray-800 dark:text-neutral-200 block">
                     Emergency Backup Codes
                   </span>
                   <span className="text-[11px] text-gray-400">
@@ -569,13 +569,13 @@ export default function SecuritySettingsClient() {
       </div>
 
       {/* 3. Active Sessions Management */}
-      <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs overflow-hidden">
-        <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white dark:bg-[#12141A] rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs overflow-hidden">
+        <div className="p-6 border-b border-gray-100 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+            <h3 className="text-sm font-bold text-gray-900 dark:text-[#F8FAFC]">
               Active Browser & Device Sessions
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
               Devices currently authenticated to your Validex workspace.
             </p>
           </div>
@@ -584,7 +584,7 @@ export default function SecuritySettingsClient() {
             <button
               type="button"
               onClick={handleRevokeAllOther}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/[0.08] text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Log Out All Other Devices</span>
@@ -593,8 +593,8 @@ export default function SecuritySettingsClient() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-gray-600 dark:text-gray-300">
-            <thead className="bg-gray-50/75 dark:bg-gray-800/50 text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-100 dark:border-gray-800">
+          <table className="w-full text-left text-xs text-gray-600 dark:text-neutral-300">
+            <thead className="bg-gray-50/75 dark:bg-[#1A1D24]/50 text-[11px] font-semibold text-gray-500 dark:text-[#94A3B8] uppercase tracking-wider border-b border-gray-100 dark:border-white/[0.08]">
               <tr>
                 <th className="px-6 py-3.5">Device & Browser</th>
                 <th className="px-6 py-3.5">Operating System</th>
@@ -603,7 +603,7 @@ export default function SecuritySettingsClient() {
                 <th className="px-6 py-3.5 text-right">Session Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody className="divide-y divide-gray-100 dark:divide-white/[0.08]">
               {isLoadingSessions ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
@@ -626,9 +626,9 @@ export default function SecuritySettingsClient() {
                     /iphone|ipad|android/i.test(s.os);
 
                   return (
-                    <tr key={s.id} className="hover:bg-gray-50/80 dark:hover:bg-gray-800/40 transition">
+                    <tr key={s.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1A1D24]/40 transition">
                       <td className="px-6 py-4">
-                        <div className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                        <div className="font-semibold text-gray-900 dark:text-[#F8FAFC] flex items-center gap-2">
                           {isMobile ? (
                             <Smartphone className="w-4 h-4 text-blue-600 flex-shrink-0" />
                           ) : (
@@ -647,7 +647,7 @@ export default function SecuritySettingsClient() {
                         {s.os}
                       </td>
                       <td className="px-6 py-4">
-                        <span className="font-medium text-gray-800 dark:text-gray-200 block">{s.location}</span>
+                        <span className="font-medium text-gray-800 dark:text-neutral-200 block">{s.location}</span>
                         <span className="text-[11px] text-gray-400 font-mono">{s.ipAddress}</span>
                       </td>
                       <td className="px-6 py-4 text-gray-500">
@@ -689,17 +689,17 @@ export default function SecuritySettingsClient() {
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
           <div>
-            <span className="text-xs font-bold text-gray-900 dark:text-white block">
+            <span className="text-xs font-bold text-gray-900 dark:text-[#F8FAFC] block">
               Export Complete Audit Workspace Archive
             </span>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-[11px] text-gray-500 dark:text-[#94A3B8] mt-0.5">
               Download all citation validation history, logs, and document matrices as a ZIP archive.
             </p>
           </div>
           <button
             type="button"
             onClick={() => showToast('Preparing workspace audit data archive for download...')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition flex-shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-300 dark:border-white/[0.08] bg-white dark:bg-[#1A1D24] text-xs font-semibold text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-[#1A1D24] transition flex-shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export Archive</span>
@@ -710,29 +710,29 @@ export default function SecuritySettingsClient() {
       {/* MODAL 1: Authenticator QR & Re-configure Modal */}
       {isQrModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-[#0F172A] w-full max-w-md rounded-2xl border border-gray-200 dark:border-gray-800 shadow-2xl p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
+          <div className="bg-white dark:bg-[#12141A] w-full max-w-md rounded-2xl border border-gray-200 dark:border-white/[0.08] shadow-2xl p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-white/[0.08]">
               <div className="flex items-center gap-2">
                 <QrCode className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                <h3 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC]">
                   Set Up Authenticator App
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsQrModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p className="text-xs text-gray-600 dark:text-neutral-300 leading-relaxed">
               Scan this QR code with <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong>, or <strong>1Password</strong> to link your Validex account.
             </p>
 
             {/* Stylized QR Code Graphic */}
-            <div className="flex flex-col items-center justify-center py-4 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-100 dark:border-gray-700/60">
+            <div className="flex flex-col items-center justify-center py-4 bg-gray-50 dark:bg-[#1A1D24]/60 rounded-xl border border-gray-100 dark:border-white/[0.08]">
               <div className="p-3 bg-white rounded-xl shadow-xs border border-gray-200">
                 <svg className="w-40 h-40" viewBox="0 0 160 160" fill="none">
                   {/* Outer corner markers */}
@@ -780,7 +780,7 @@ export default function SecuritySettingsClient() {
 
             {/* Secret Key with Copy */}
             <div>
-              <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-1">
+              <label className="text-[11px] font-semibold text-gray-500 dark:text-[#94A3B8] block mb-1">
                 Or enter this Secret Key manually:
               </label>
               <div className="flex items-center gap-2">
@@ -788,12 +788,12 @@ export default function SecuritySettingsClient() {
                   type="text"
                   readOnly
                   value={twoFactorSecretKey}
-                  className="w-full bg-gray-50 dark:bg-gray-800 text-xs font-mono font-bold p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 tracking-wider"
+                  className="w-full bg-gray-50 dark:bg-[#1A1D24] text-xs font-mono font-bold p-2.5 rounded-lg border border-gray-200 dark:border-white/[0.08] text-gray-800 dark:text-neutral-200 tracking-wider"
                 />
                 <button
                   type="button"
                   onClick={handleCopySecretKey}
-                  className="p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition flex items-center gap-1 cursor-pointer"
+                  className="p-2.5 rounded-lg border border-gray-200 dark:border-white/[0.08] hover:bg-gray-50 dark:hover:bg-[#1A1D24] text-gray-600 dark:text-neutral-300 transition flex items-center gap-1 cursor-pointer"
                   title="Copy Secret"
                 >
                   {copiedSecret ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
@@ -804,7 +804,7 @@ export default function SecuritySettingsClient() {
             {/* 6-Digit Verification Code Form */}
             <form onSubmit={handleVerifyAndActivate2fa} className="space-y-4 pt-1">
               <div>
-                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                   Enter 6-digit code from authenticator:
                 </label>
                 <input
@@ -814,7 +814,7 @@ export default function SecuritySettingsClient() {
                   onChange={(e) => setVerificationInputCode(e.target.value.replace(/\D/g, ''))}
                   placeholder="000000"
                   required
-                  className="w-full text-center text-lg tracking-[0.5em] font-mono font-bold bg-gray-50 dark:bg-gray-800 p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full text-center text-lg tracking-[0.5em] font-mono font-bold bg-gray-50 dark:bg-[#1A1D24] p-2.5 rounded-xl border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-[#F8FAFC] focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
                 />
               </div>
 
@@ -822,7 +822,7 @@ export default function SecuritySettingsClient() {
                 <button
                   type="button"
                   onClick={() => setIsQrModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-xl text-gray-600 dark:text-[#94A3B8] hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -842,33 +842,33 @@ export default function SecuritySettingsClient() {
       {/* MODAL 2: Emergency Backup Codes Modal */}
       {isBackupCodesModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-[#0F172A] w-full max-w-md rounded-2xl border border-gray-200 dark:border-gray-800 shadow-2xl p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
+          <div className="bg-white dark:bg-[#12141A] w-full max-w-md rounded-2xl border border-gray-200 dark:border-white/[0.08] shadow-2xl p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-white/[0.08]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                <h3 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC]">
                   Emergency Backup Codes
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBackupCodesModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p className="text-xs text-gray-600 dark:text-neutral-300 leading-relaxed">
               Save these single-use codes safely. If you lose access to your authenticator app, each code can be used once to access your workspace.
             </p>
 
             {/* Grid of Codes */}
-            <div className="grid grid-cols-2 gap-2.5 p-4 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div className="grid grid-cols-2 gap-2.5 p-4 bg-gray-50 dark:bg-[#1A1D24]/60 rounded-xl border border-gray-200 dark:border-white/[0.08]">
               {backupCodes.map((code, index) => (
                 <div
                   key={index}
-                  className="font-mono text-xs font-bold text-gray-800 dark:text-gray-200 p-2 rounded-lg bg-white dark:bg-gray-800 text-center border border-gray-100 dark:border-gray-700/70"
+                  className="font-mono text-xs font-bold text-gray-800 dark:text-neutral-200 p-2 rounded-lg bg-white dark:bg-[#1A1D24] text-center border border-gray-100 dark:border-white/[0.08]"
                 >
                   <span className="text-[10px] text-gray-400 mr-2">{index + 1}.</span>
                   {code}
@@ -882,7 +882,7 @@ export default function SecuritySettingsClient() {
                 type="button"
                 onClick={handleRegenerateBackupCodes}
                 disabled={isRegeneratingCodes}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isRegeneratingCodes ? 'animate-spin' : ''}`} />
                 <span>Regenerate Codes</span>
@@ -892,7 +892,7 @@ export default function SecuritySettingsClient() {
                 <button
                   type="button"
                   onClick={handleDownloadBackupCodes}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs font-semibold text-gray-700 dark:text-neutral-200 hover:bg-gray-50 dark:hover:bg-[#1A1D24] transition cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download (.txt)</span>
@@ -914,15 +914,15 @@ export default function SecuritySettingsClient() {
       {/* MODAL 3: Disable 2FA Confirmation Modal */}
       {isDisableConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white dark:bg-[#0F172A] w-full max-w-sm rounded-2xl border border-gray-200 dark:border-gray-800 shadow-2xl p-6 space-y-4">
+          <div className="bg-white dark:bg-[#12141A] w-full max-w-sm rounded-2xl border border-gray-200 dark:border-white/[0.08] shadow-2xl p-6 space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <AlertTriangle className="w-6 h-6 flex-shrink-0" />
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+              <h3 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC]">
                 Disable Two-Factor Authentication?
               </h3>
             </div>
 
-            <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p className="text-xs text-gray-600 dark:text-neutral-300 leading-relaxed">
               Disabling 2FA removes the extra layer of security. Your account will only be protected by your password.
             </p>
 
@@ -930,7 +930,7 @@ export default function SecuritySettingsClient() {
               <button
                 type="button"
                 onClick={() => setIsDisableConfirmOpen(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-xl text-gray-600 dark:text-[#94A3B8] hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition cursor-pointer"
               >
                 Cancel
               </button>

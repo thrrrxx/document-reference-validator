@@ -95,7 +95,7 @@ export default function HelpSupportClient() {
     <div className="space-y-8">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-xl border border-gray-700 dark:border-gray-200 animate-in fade-in slide-in-from-bottom-4 text-sm font-medium">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-900 text-white dark:bg-white dark:text-neutral-900 shadow-xl border border-gray-700 dark:border-neutral-200 animate-in fade-in slide-in-from-bottom-4 text-sm font-medium">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 dark:text-emerald-600" />
           <span>{toastMessage}</span>
         </div>
@@ -157,19 +157,19 @@ export default function HelpSupportClient() {
       </div>
 
       {/* 2. Live System Registry Status Bar */}
-      <div className="bg-white dark:bg-[#0F172A] p-5 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-white dark:bg-[#12141A] p-5 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-gray-900 dark:text-white">
+              <span className="font-bold text-sm text-gray-900 dark:text-[#F8FAFC]">
                 All Registry Gateways Operational
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
                 100% Uptime
               </span>
             </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
               Live queries to Crossref, PubMed, IEEE Xplore, and Semantic Scholar are resolving at optimal latencies.
             </p>
           </div>
@@ -179,10 +179,10 @@ export default function HelpSupportClient() {
           {MOCK_SYSTEM_STATUSES.map((sys) => (
             <div
               key={sys.service}
-              className="px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800 whitespace-nowrap flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1A1D24]/60 border border-gray-100 dark:border-white/[0.08] whitespace-nowrap flex items-center gap-1.5"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span className="font-semibold text-gray-800 dark:text-gray-200">{sys.service.split(' ')[0]}</span>
+              <span className="font-semibold text-gray-800 dark:text-neutral-200">{sys.service.split(' ')[0]}</span>
               <span className="text-[11px] text-gray-400">({sys.latency})</span>
             </div>
           ))}
@@ -192,11 +192,11 @@ export default function HelpSupportClient() {
       {/* 3. Quick Start & Practical Guides */}
       <div>
         <div className="mb-4">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-[#F8FAFC] flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-blue-600" />
             Quick Start Guides & Walkthroughs
           </h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
             Step-by-step instructions to get the most out of your Validex workspace.
           </p>
         </div>
@@ -205,7 +205,7 @@ export default function HelpSupportClient() {
           {MOCK_QUICK_GUIDES.map((guide) => (
             <div
               key={guide.id}
-              className="bg-white dark:bg-[#0F172A] p-6 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs flex flex-col justify-between hover:border-blue-300 dark:hover:border-blue-700 transition"
+              className="bg-white dark:bg-[#12141A] p-6 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs flex flex-col justify-between hover:border-blue-300 dark:hover:border-blue-700 transition"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -216,17 +216,17 @@ export default function HelpSupportClient() {
                     <Clock className="w-3 h-3" /> {guide.readTime}
                   </span>
                 </div>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug">
+                <h3 className="text-sm font-bold text-gray-900 dark:text-[#F8FAFC] leading-snug">
                   {guide.title}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-2">
                   {guide.description}
                 </p>
 
                 {/* Steps */}
-                <div className="mt-4 space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                <div className="mt-4 space-y-2 pt-3 border-t border-gray-100 dark:border-white/[0.08]">
                   {guide.steps.map((step, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-300">
+                    <div key={idx} className="flex items-start gap-2 text-xs text-gray-600 dark:text-neutral-300">
                       <span className="w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                         {idx + 1}
                       </span>
@@ -236,7 +236,7 @@ export default function HelpSupportClient() {
                 </div>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-gray-100 dark:border-gray-800">
+              <div className="mt-5 pt-3 border-t border-gray-100 dark:border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => showToast(`Opening guide "${guide.title}"...`)}
@@ -252,14 +252,14 @@ export default function HelpSupportClient() {
       </div>
 
       {/* 4. Frequently Asked Questions (FAQ) Accordion */}
-      <div className="bg-white dark:bg-[#0F172A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 dark:border-gray-800 pb-4">
+      <div className="bg-white dark:bg-[#12141A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 dark:border-white/[0.08] pb-4">
           <div>
-            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC] flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-blue-600" />
               Frequently Asked Questions
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
               Clear answers to common questions about citations, parsing, and registries.
             </p>
           </div>
@@ -280,7 +280,7 @@ export default function HelpSupportClient() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
                   selectedCategory === cat.id
                     ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                    : 'bg-gray-100 dark:bg-[#1A1D24] text-gray-600 dark:text-[#94A3B8] hover:bg-gray-200 dark:hover:bg-[#1A1D24]'
                 }`}
               >
                 {cat.label}
@@ -290,10 +290,10 @@ export default function HelpSupportClient() {
         </div>
 
         {/* FAQ List */}
-        <div className="divide-y divide-gray-100 dark:divide-gray-800">
+        <div className="divide-y divide-gray-100 dark:divide-white/[0.08]">
           {filteredFaqs.length === 0 ? (
             <div className="py-12 text-center text-gray-500">
-              <HelpCircle className="w-10 h-10 mx-auto text-gray-300 dark:text-gray-600 mb-2" />
+              <HelpCircle className="w-10 h-10 mx-auto text-gray-300 dark:text-neutral-600 mb-2" />
               <p className="font-semibold text-sm">No matching FAQ articles found</p>
               <p className="text-xs mt-1">Try another search keyword or submit a ticket below.</p>
             </div>
@@ -307,22 +307,22 @@ export default function HelpSupportClient() {
                     onClick={() => toggleFaq(faq.id)}
                     className="w-full flex items-center justify-between text-left gap-4 group"
                   >
-                    <span className="font-bold text-sm text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
+                    <span className="font-bold text-sm text-gray-900 dark:text-[#F8FAFC] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
                       {faq.question}
                     </span>
-                    <span className="p-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 group-hover:bg-blue-50 group-hover:text-blue-600 transition flex-shrink-0">
+                    <span className="p-1 rounded-lg bg-gray-100 dark:bg-[#1A1D24] text-gray-500 group-hover:bg-blue-50 group-hover:text-blue-600 transition flex-shrink-0">
                       {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                     </span>
                   </button>
 
                   {isOpen && (
-                    <div className="mt-3 text-xs leading-relaxed text-gray-600 dark:text-gray-300 pr-8 animate-in fade-in duration-200">
+                    <div className="mt-3 text-xs leading-relaxed text-gray-600 dark:text-neutral-300 pr-8 animate-in fade-in duration-200">
                       <p>{faq.answer}</p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-3">
                         {faq.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400"
+                            className="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-100 dark:bg-[#1A1D24] text-gray-500 dark:text-[#94A3B8]"
                           >
                             #{tag}
                           </span>
@@ -338,14 +338,14 @@ export default function HelpSupportClient() {
       </div>
 
       {/* 5. Support Ticket Submission Card */}
-      <div className="bg-white dark:bg-[#0F172A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs space-y-6">
-        <div className="border-b border-gray-100 dark:border-gray-800 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="bg-white dark:bg-[#12141A] p-6 sm:p-8 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs space-y-6">
+        <div className="border-b border-gray-100 dark:border-white/[0.08] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC] flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-blue-600" />
               Submit an Engineering Support Inquiry
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
               Encountering an unresolvable DOI, OCR anomaly, or webhook issue? Our citation engineers are here to assist.
             </p>
           </div>
@@ -360,7 +360,7 @@ export default function HelpSupportClient() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {/* Subject */}
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                 Inquiry Subject / Summary
               </label>
               <input
@@ -369,19 +369,19 @@ export default function HelpSupportClient() {
                 value={ticketSubject}
                 onChange={(e) => setTicketSubject(e.target.value)}
                 required
-                className="w-full bg-gray-50 dark:bg-gray-800/80 text-xs p-3 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white"
+                className="w-full bg-gray-50 dark:bg-[#1A1D24]/80 text-xs p-3 border border-gray-200 dark:border-white/[0.08] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-[#F8FAFC]"
               />
             </div>
 
             {/* Category */}
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                 Issue Category
               </label>
               <select
                 value={ticketCategory}
                 onChange={(e) => setTicketCategory(e.target.value)}
-                className="w-full bg-gray-50 dark:bg-gray-800 text-xs p-3 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white"
+                className="w-full bg-gray-50 dark:bg-[#1A1D24] text-xs p-3 border border-gray-200 dark:border-white/[0.08] rounded-xl text-gray-900 dark:text-[#F8FAFC]"
               >
                 <option value="Citation Resolution Issue">Citation Resolution Issue</option>
                 <option value="Document OCR / Parsing Failure">Document OCR / Parsing Failure</option>
@@ -394,7 +394,7 @@ export default function HelpSupportClient() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {/* Priority */}
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                 Urgency / Priority
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -408,7 +408,7 @@ export default function HelpSupportClient() {
                         ? p === 'urgent'
                           ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300'
                           : 'border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'
-                        : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                        : 'border-gray-200 dark:border-white/[0.08] text-gray-600 dark:text-[#94A3B8]'
                     }`}
                   >
                     {p}
@@ -419,7 +419,7 @@ export default function HelpSupportClient() {
 
             {/* Related Reference or Document ID */}
             <div>
-              <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+              <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
                 Related Document or Ref ID (Optional)
               </label>
               <input
@@ -427,14 +427,14 @@ export default function HelpSupportClient() {
                 placeholder="e.g. DOC-1001 or REF-8918"
                 value={ticketRefId}
                 onChange={(e) => setTicketRefId(e.target.value)}
-                className="w-full bg-gray-50 dark:bg-gray-800/80 text-xs p-3 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white font-mono"
+                className="w-full bg-gray-50 dark:bg-[#1A1D24]/80 text-xs p-3 border border-gray-200 dark:border-white/[0.08] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-[#F8FAFC] font-mono"
               />
             </div>
           </div>
 
           {/* Message */}
           <div>
-            <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1.5">
+            <label className="text-xs font-semibold text-gray-700 dark:text-neutral-300 block mb-1.5">
               Detailed Description
             </label>
             <textarea
@@ -443,7 +443,7 @@ export default function HelpSupportClient() {
               value={ticketMessage}
               onChange={(e) => setTicketMessage(e.target.value)}
               required
-              className="w-full bg-gray-50 dark:bg-gray-800/80 text-xs p-3 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white"
+              className="w-full bg-gray-50 dark:bg-[#1A1D24]/80 text-xs p-3 border border-gray-200 dark:border-white/[0.08] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-[#F8FAFC]"
             />
           </div>
 
@@ -471,13 +471,13 @@ export default function HelpSupportClient() {
 
       {/* 6. Direct Contact & Community Footer Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-gray-200/80 dark:border-gray-800 shadow-xs flex items-start gap-3.5">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#12141A] border border-gray-200/80 dark:border-white/[0.08] shadow-xs flex items-start gap-3.5">
           <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex-shrink-0">
             <Code className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-gray-900 dark:text-white">Developer REST API Docs</h4>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+            <h4 className="text-xs font-bold text-gray-900 dark:text-[#F8FAFC]">Developer REST API Docs</h4>
+            <p className="text-[11px] text-gray-500 dark:text-[#94A3B8] mt-1">
               Explore API specifications, webhooks, and SDKs.
             </p>
             <Link
@@ -489,13 +489,13 @@ export default function HelpSupportClient() {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-gray-200/80 dark:border-gray-800 shadow-xs flex items-start gap-3.5">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#12141A] border border-gray-200/80 dark:border-white/[0.08] shadow-xs flex items-start gap-3.5">
           <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex-shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-gray-900 dark:text-white">Enterprise SLA & Security</h4>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+            <h4 className="text-xs font-bold text-gray-900 dark:text-[#F8FAFC]">Enterprise SLA & Security</h4>
+            <p className="text-[11px] text-gray-500 dark:text-[#94A3B8] mt-1">
               SOC 2 Type II certified data handling and GDPR terms.
             </p>
             <Link
@@ -507,13 +507,13 @@ export default function HelpSupportClient() {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-gray-200/80 dark:border-gray-800 shadow-xs flex items-start gap-3.5">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#12141A] border border-gray-200/80 dark:border-white/[0.08] shadow-xs flex items-start gap-3.5">
           <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex-shrink-0">
             <Activity className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-gray-900 dark:text-white">Live System Status</h4>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+            <h4 className="text-xs font-bold text-gray-900 dark:text-[#F8FAFC]">Live System Status</h4>
+            <p className="text-[11px] text-gray-500 dark:text-[#94A3B8] mt-1">
               Subscribe to incident alerts and gateway maintenance.
             </p>
             <button

@@ -290,22 +290,22 @@ export default function AvatarUploadModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       {/* Modal Dialog Card */}
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#0F172A] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
+        className="w-full max-w-lg bg-white dark:bg-[#12141A] border border-gray-200 dark:border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
         aria-labelledby="avatar-modal-title"
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-gray-100 dark:border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h3 id="avatar-modal-title" className="text-base font-bold text-gray-900 dark:text-white">
+              <h3 id="avatar-modal-title" className="text-base font-bold text-gray-900 dark:text-[#F8FAFC]">
                 Foto Profil Pengguna
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-[#94A3B8]">
                 Format rasio 1:1 persegi sempurna untuk semua tampilan avatar
               </p>
             </div>
@@ -313,7 +313,7 @@ export default function AvatarUploadModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200 hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition cursor-pointer"
             aria-label="Tutup dialog"
           >
             <X className="w-5 h-5" />
@@ -323,7 +323,7 @@ export default function AvatarUploadModal({
         {/* Content Body */}
         <div className="p-6 space-y-6 overflow-y-auto max-h-[75vh]">
           {/* Preview Showcase */}
-          <div className="p-4 rounded-xl bg-gray-50/80 dark:bg-gray-900/50 border border-gray-200/80 dark:border-gray-800 flex flex-col sm:flex-row items-center gap-5 justify-between">
+          <div className="p-4 rounded-xl bg-gray-50/80 dark:bg-[#1A1D24]/50 border border-gray-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-center gap-5 justify-between">
             <div className="flex items-center gap-4">
               {/* Square / Banner preview (1:1 Ratio) */}
               <div className="relative group">
@@ -343,7 +343,7 @@ export default function AvatarUploadModal({
               {/* Circular / Navbar / Sidebar preview (1:1 Circle) */}
               <div className="flex flex-col items-start gap-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-[#94A3B8]">
                     Pratinjau
                   </span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
@@ -364,10 +364,10 @@ export default function AvatarUploadModal({
                     )}
                   </div>
                   <div className="text-xs">
-                    <p className="font-semibold text-gray-900 dark:text-white truncate max-w-[140px]">
+                    <p className="font-semibold text-gray-900 dark:text-[#F8FAFC] truncate max-w-[140px]">
                       {userName}
                     </p>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                    <p className="text-[11px] text-gray-500 dark:text-[#94A3B8]">
                       {previewImage ? 'Foto Kustom 1:1 Aktif' : 'Avatar Inisial'}
                     </p>
                   </div>
@@ -397,14 +397,14 @@ export default function AvatarUploadModal({
           )}
 
           {/* Tabs: Upload File vs Presets */}
-          <div className="flex border-b border-gray-200 dark:border-gray-800">
+          <div className="flex border-b border-gray-200 dark:border-white/[0.08]">
             <button
               type="button"
               onClick={() => setActiveTab('upload')}
               className={`pb-2.5 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${
                 activeTab === 'upload'
                   ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-neutral-300'
               }`}
             >
               <UploadCloud className="w-4 h-4" />
@@ -416,7 +416,7 @@ export default function AvatarUploadModal({
               className={`pb-2.5 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${
                 activeTab === 'presets'
                   ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-neutral-300'
               }`}
             >
               <Sparkles className="w-4 h-4" />
@@ -445,13 +445,13 @@ export default function AvatarUploadModal({
                 className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition ${
                   isDragging
                     ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20'
-                    : 'border-gray-300 dark:border-gray-700 hover:border-blue-400 hover:bg-gray-50/50 dark:hover:bg-gray-800/40'
+                    : 'border-gray-300 dark:border-white/[0.08] hover:border-blue-400 hover:bg-gray-50/50 dark:hover:bg-[#1A1D24]/40'
                 }`}
               >
                 {isProcessingFile ? (
                   <div className="flex flex-col items-center gap-2 py-3">
                     <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-                    <p className="text-xs text-gray-600 dark:text-gray-300 font-medium">
+                    <p className="text-xs text-gray-600 dark:text-neutral-300 font-medium">
                       Memotong ke rasio 1:1 & memproses gambar...
                     </p>
                   </div>
@@ -460,15 +460,15 @@ export default function AvatarUploadModal({
                     <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
                       <UploadCloud className="w-6 h-6" />
                     </div>
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-[#F8FAFC]">
                       Klik untuk memilih berkas foto, atau seret & lepas ke sini
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-1">
                       Otomatis dipotong simetris ke <span className="font-semibold text-blue-600 dark:text-blue-400">Rasio 1:1</span> (Maks. 5MB)
                     </p>
                     <button
                       type="button"
-                      className="mt-3 px-3.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow-2xs hover:bg-gray-50 dark:hover:bg-gray-700 pointer-events-none"
+                      className="mt-3 px-3.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-gray-700 dark:text-neutral-200 shadow-2xs hover:bg-gray-50 dark:hover:bg-[#1A1D24] pointer-events-none"
                     >
                       Pilih dari Komputer
                     </button>
@@ -478,8 +478,8 @@ export default function AvatarUploadModal({
 
               {/* Framing / Zoom Adjustment when a file is selected */}
               {selectedFile && (
-                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-800 space-y-2 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between text-xs font-medium text-gray-700 dark:text-gray-300">
+                <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-[#1A1D24]/60 border border-gray-200 dark:border-white/[0.08] space-y-2 animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between text-xs font-medium text-gray-700 dark:text-neutral-300">
                     <span className="flex items-center gap-1.5">
                       <ZoomIn className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       Sesuaikan Zoom / Framing 1:1
@@ -495,7 +495,7 @@ export default function AvatarUploadModal({
                     step="0.1"
                     value={zoomLevel}
                     onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
-                    className="w-full accent-blue-600 cursor-pointer h-1.5 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none"
+                    className="w-full accent-blue-600 cursor-pointer h-1.5 bg-gray-200 dark:bg-neutral-700 rounded-lg appearance-none"
                   />
                   <div className="flex justify-between text-[10px] text-gray-400">
                     <span>1.0x (Penuh)</span>
@@ -506,8 +506,8 @@ export default function AvatarUploadModal({
               )}
 
               {/* Info text */}
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                💡 <span className="font-semibold text-gray-700 dark:text-gray-200">Rasio 1:1 Otomatis:</span> Berkas foto otomatis dipotong ke rasio persegi 1:1 terpusat (center-crop) dan dikompresi ke 512×512 piksel sehingga pas sempurna pada tampilan avatar bulat maupun kotak tanpa terdistorsi.
+              <p className="text-[11px] text-gray-500 dark:text-[#94A3B8] leading-relaxed">
+                💡 <span className="font-semibold text-gray-700 dark:text-neutral-200">Rasio 1:1 Otomatis:</span> Berkas foto otomatis dipotong ke rasio persegi 1:1 terpusat (center-crop) dan dikompresi ke 512×512 piksel sehingga pas sempurna pada tampilan avatar bulat maupun kotak tanpa terdistorsi.
               </p>
             </div>
           )}
@@ -515,7 +515,7 @@ export default function AvatarUploadModal({
           {/* TAB 2: Preset Avatars */}
           {activeTab === 'presets' && (
             <div className="space-y-3">
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-[#94A3B8]">
                 Pilih salah satu karakter avatar profesional rasio 1:1:
               </p>
 
@@ -535,7 +535,7 @@ export default function AvatarUploadModal({
                       className={`relative p-2 rounded-xl border flex flex-col items-center gap-1.5 transition group cursor-pointer ${
                         isSelected
                           ? 'border-blue-600 ring-2 ring-blue-500/30 bg-blue-50/40 dark:bg-blue-950/30'
-                          : 'border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                          : 'border-gray-200 dark:border-white/[0.08] hover:border-gray-300 dark:hover:border-white/[0.16] hover:bg-gray-50 dark:hover:bg-[#1A1D24]/50'
                       }`}
                     >
                       <div className="w-12 h-12 rounded-xl overflow-hidden shadow-xs aspect-square">
@@ -545,7 +545,7 @@ export default function AvatarUploadModal({
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <span className="text-[10px] font-medium text-gray-600 dark:text-gray-400 truncate w-full text-center">
+                      <span className="text-[10px] font-medium text-gray-600 dark:text-[#94A3B8] truncate w-full text-center">
                         {preset.name}
                       </span>
                       {isSelected && (
@@ -562,12 +562,12 @@ export default function AvatarUploadModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 bg-gray-50/70 dark:bg-gray-900/60 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-gray-50/70 dark:bg-[#1A1D24]/60 border-t border-gray-100 dark:border-white/[0.08] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-gray-800 rounded-xl transition cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-neutral-300 hover:bg-gray-200/60 dark:hover:bg-[#1A1D24] rounded-xl transition cursor-pointer"
           >
             Batal
           </button>

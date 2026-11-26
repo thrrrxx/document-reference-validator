@@ -26,6 +26,7 @@ const linkDocSchema = z.object({
   flowId: z.string().min(1, 'Flow ID wajib diisi'),
   code: z.enum(['BOM', 'PR', 'PO', 'GRN', 'PI', 'PP']),
   docNumber: z.string().min(1, 'Nomor dokumen wajib diisi'),
+  sourceDocNumber: z.string().optional(),
   date: z.string().optional(),
   notes: z.string().optional(),
   performedBy: z.string().optional(),

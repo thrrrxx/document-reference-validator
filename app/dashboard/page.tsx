@@ -68,12 +68,12 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* 1. Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-[#0F172A] p-6 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs transition-colors duration-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-[#12141A] p-6 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs transition-colors duration-200">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-[#F8FAFC] tracking-tight">
             Dashboard Overview
           </h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-1">
             Status alur dokumen pengadaan tersinkronisasi langsung.
           </p>
         </div>
@@ -96,20 +96,20 @@ export default async function DashboardPage() {
             <Link
               key={stat.title}
               href={stat.href}
-              className="p-5 bg-white dark:bg-[#0F172A] rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-md transition-all duration-200 group flex flex-col justify-between"
+              className="p-5 bg-white dark:bg-[#12141A] rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs hover:border-gray-300 dark:hover:border-white/[0.16] hover:shadow-md transition-all duration-200 group flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-[#94A3B8]">
                     {stat.title}
                   </span>
                   <div
                     className={`p-2.5 rounded-xl ${
                       stat.color === 'blue'
-                        ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400'
+                        ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400'
                         : stat.color === 'amber'
-                        ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
-                        : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
+                        ? 'bg-amber-50 dark:bg-[#FDA600]/10 text-amber-600 dark:text-[#FDA600]'
+                        : 'bg-emerald-50 dark:bg-[#10B981]/10 text-emerald-600 dark:text-[#10B981]'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -117,22 +117,22 @@ export default async function DashboardPage() {
                 </div>
 
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
+                  <span className="text-3xl font-bold text-gray-900 dark:text-[#F8FAFC] tracking-tight">
                     {stat.value}
                   </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">Alur Dokumen</span>
+                  <span className="text-xs text-gray-500 dark:text-[#94A3B8]">Alur Dokumen</span>
                 </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">
+                <div className="text-xs text-gray-500 dark:text-[#94A3B8] mt-1 font-medium">
                   {stat.subtitle}
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800/80 flex items-center justify-between text-xs">
+              <div className="mt-4 pt-3 border-t border-gray-100 dark:border-white/[0.08] flex items-center justify-between text-xs">
                 <span
                   className={
                     stat.changeType === 'warning'
-                      ? 'text-amber-600 dark:text-amber-400 font-medium'
-                      : 'text-emerald-600 dark:text-emerald-400 font-medium'
+                      ? 'text-amber-600 dark:text-[#FDA600] font-medium'
+                      : 'text-emerald-600 dark:text-[#10B981] font-medium'
                   }
                 >
                   {stat.change}
@@ -155,7 +155,7 @@ export default async function DashboardPage() {
               <h3 className="font-bold text-lg">Peringatan: {missingCount} Alur Dokumen Memerlukan Tindakan</h3>
             </div>
             <p className="text-xs text-amber-100">
-              Ditemukan alur pengadaan yang belum lengkap (misalnya PO terbit tanpa PR atau belum ada surat jalan penerimaan barang).
+              Ditemukan alur pengadaan yang belum lengkap.
             </p>
           </div>
           <div>
@@ -171,11 +171,11 @@ export default async function DashboardPage() {
       )}
 
       {/* 4. Recent Flow Validations Table or Empty State */}
-      <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs overflow-hidden transition-colors duration-200">
-        <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+      <div className="bg-white dark:bg-[#12141A] rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs overflow-hidden transition-colors duration-200">
+        <div className="p-6 border-b border-gray-100 dark:border-white/[0.08] flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-gray-900 dark:text-white">Validasi Alur Dokumen Terkini</h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <h2 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC]">Validasi Alur Dokumen Terkini</h2>
+            <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
               Rangkaian alur pengadaan & pemenuhan dokumen.
             </p>
           </div>
@@ -194,10 +194,10 @@ export default async function DashboardPage() {
               <Layers className="w-8 h-8" />
             </div>
             <div className="max-w-md mx-auto">
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+              <h3 className="text-base font-bold text-gray-900 dark:text-[#F8FAFC]">
                 Tidak ada alur Dokumen
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-1">
                 Database alur dokumen pengadaan masih kosong. Silakan buat alur dokumen baru untuk memulai validasi.
               </p>
             </div>
@@ -213,8 +213,8 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-600 dark:text-gray-300">
-              <thead className="bg-gray-50/75 dark:bg-gray-800/40 text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-b border-gray-100 dark:border-gray-800">
+            <table className="w-full text-left text-sm text-gray-600 dark:text-neutral-300">
+              <thead className="bg-gray-50/75 dark:bg-[#1A1D24]/40 text-[11px] font-semibold text-gray-500 dark:text-[#94A3B8] uppercase tracking-wider border-b border-gray-100 dark:border-white/[0.08]">
                 <tr>
                   <th className="px-6 py-3">ID Alur & Paket Pengadaan</th>
                   <th className="px-6 py-3">Vendor Rekanan</th>
@@ -223,16 +223,16 @@ export default async function DashboardPage() {
                   <th className="px-6 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800 font-normal">
+              <tbody className="divide-y divide-gray-100 dark:divide-white/[0.08] font-normal">
                 {recentFlows.map((flow) => (
-                  <tr key={flow.id} className="hover:bg-gray-50/80 dark:hover:bg-gray-800/40 transition">
+                  <tr key={flow.id} className="hover:bg-gray-50/80 dark:hover:bg-[#1A1D24]/40 transition">
                     <td className="px-6 py-4 max-w-xs">
-                      <div className="font-semibold text-gray-900 dark:text-gray-100 line-clamp-1">{flow.title}</div>
+                      <div className="font-semibold text-gray-900 dark:text-[#F8FAFC] line-clamp-1">{flow.title}</div>
                       <div className="text-xs font-mono font-medium text-blue-600 dark:text-blue-400 mt-0.5">{flow.id}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300 font-medium">
-                        <Building2 className="w-4 h-4 text-gray-400 dark:text-gray-500 flex-shrink-0" />
+                      <div className="flex items-center gap-2 text-xs text-gray-700 dark:text-neutral-300 font-medium">
+                        <Building2 className="w-4 h-4 text-gray-400 dark:text-[#94A3B8] flex-shrink-0" />
                         <span className="truncate max-w-[180px]">{flow.vendor}</span>
                       </div>
                       <div className="text-[11px] text-gray-400 mt-0.5">{flow.totalAmount}</div>
@@ -258,13 +258,13 @@ export default async function DashboardPage() {
                     </td>
                     <td className="px-6 py-4">
                       {flow.status === 'complete' ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-[#10B981]/10 text-emerald-700 dark:text-[#10B981] border border-emerald-200 dark:border-[#10B981]/30">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#10B981]" />
                           <span>Complete</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-[#FDA600]/10 text-amber-700 dark:text-[#FDA600] border border-amber-200 dark:border-[#FDA600]/30">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-[#FDA600]" />
                           <span>Missing</span>
                         </span>
                       )}

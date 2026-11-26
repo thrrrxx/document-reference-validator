@@ -52,14 +52,52 @@ export async function getAllFlowsFromDb(): Promise<ReferenceItem[]> {
     },
   });
 
-  // Kelompokkan dokumen berdasarkan referenceNumber (Flow ID)
+  // Peta dokumen berdasarkan ID untuk menyatukan semua cabang di bawah 1 BOM ke dalam 1 FLOW yang sama
+  const docById = new Map<string, (typeof documents)[number]>();
+  for (const doc of documents) {
+    docById.set(doc.id, doc);
+  }
+
+  // Cari Flow ID kanonik (jika sebuah PR/cabang terhubung ke BOM induk, satukan ke Flow ID BOM induknya)
+  const resolveCanonicalFlowId = (doc: (typeof documents)[number]): string => {
+    const visited = new Set<string>([doc.id]);
+    let queue: (typeof documents)[number][] = [doc];
+    let rootBom: (typeof documents)[number] | null = doc.documentType === DocumentType.BOM ? doc : null;
+    let topAncestor: (typeof documents)[number] = doc;
+
+    while (queue.length > 0) {
+      const curr = queue.shift()!;
+      if (curr.documentType === DocumentType.BOM && !rootBom) {
+        rootBom = curr;
+      }
+      if (curr.referencedBy.length === 0) {
+        if (STEP_ORDER[curr.documentType] <= STEP_ORDER[topAncestor.documentType]) {
+          topAncestor = curr;
+        }
+      }
+      for (const rel of curr.referencedBy) {
+        const parent = docById.get(rel.sourceDocumentId);
+        if (parent && !visited.has(parent.id)) {
+          visited.add(parent.id);
+          queue.push(parent);
+        }
+      }
+    }
+
+    const anchor = rootBom || topAncestor;
+    if (anchor.referenceNumber?.startsWith('FLOW-')) {
+      return anchor.referenceNumber;
+    }
+    return doc.referenceNumber?.startsWith('FLOW-')
+      ? doc.referenceNumber
+      : `FLOW-DOC-${doc.id.slice(-4)}`;
+  };
+
+  // Kelompokkan dokumen berdasarkan Flow ID kanonik (1 BOM = 1 FLOW)
   const flowMap = new Map<string, typeof documents>();
 
   for (const doc of documents) {
-    const flowId = doc.referenceNumber?.startsWith('FLOW-')
-      ? doc.referenceNumber
-      : `FLOW-DOC-${doc.id.slice(-4)}`;
-
+    const flowId = resolveCanonicalFlowId(doc);
     if (!flowMap.has(flowId)) {
       flowMap.set(flowId, []);
     }
@@ -69,17 +107,19 @@ export async function getAllFlowsFromDb(): Promise<ReferenceItem[]> {
   const result: ReferenceItem[] = [];
 
   for (const [flowId, docs] of flowMap.entries()) {
-    // Ambil metadata dari dokumen utama (misal PO atau dokumen pertama)
-    const primaryDoc = docs.find((d) => d.documentType === DocumentType.PO) || docs[0];
+    // Ambil metadata dari dokumen utama (prioritaskan BOM atau PO pertama)
+    const primaryDoc =
+      docs.find((d) => d.documentType === DocumentType.BOM) ||
+      docs.find((d) => d.documentType === DocumentType.PO) ||
+      docs[0];
     const totalAmountNum = docs.reduce((max, d) => Math.max(max, Number(d.amount) || 0), 0);
     const vendor = primaryDoc.vendor || 'Vendor Lokal';
     const title = primaryDoc.description || `Pengadaan Material [${flowId}]`;
     const managedBy = primaryDoc.createdBy || 'User Operasional';
 
-    // Susun 6-step pipeline
+    // Susun 6-step pipeline (dukung banyak dokumen di tiap tahap, mis. 2 PR dalam 1 Flow)
     const flowSteps: DocumentFlowStep[] = PIPELINE_STEPS.map((stepMeta, index) => {
-      // Cari dokumen yang sesuai dengan tipe
-      const docMatch = docs.find((d) => {
+      const matchFn = (d: (typeof documents)[number]) => {
         if (stepMeta.code === 'BOM') return d.documentType === DocumentType.BOM;
         if (stepMeta.code === 'PR') return d.documentType === DocumentType.PR;
         if (stepMeta.code === 'PO') return d.documentType === DocumentType.PO;
@@ -89,21 +129,29 @@ export async function getAllFlowsFromDb(): Promise<ReferenceItem[]> {
         }
         if (stepMeta.code === 'PP') return d.documentType === DocumentType.PP;
         return false;
-      });
+      };
 
-      if (docMatch) {
+      const matches = docs.filter(matchFn);
+
+      if (matches.length > 0) {
+        const latest = matches[0];
+        const allNumbers = matches.map((m) => m.documentNumber);
         return {
           step: index + 1,
           code: stepMeta.code,
           label: stepMeta.label,
-          docNumber: docMatch.documentNumber,
+          docNumber: latest.documentNumber,
+          docNumbers: allNumbers,
           status: 'present',
-          date: docMatch.documentDate.toLocaleDateString('id-ID', {
+          date: latest.documentDate.toLocaleDateString('id-ID', {
             day: '2-digit',
             month: 'short',
             year: 'numeric',
           }),
-          notes: docMatch.notes || `Tervalidasi (${docMatch.validationStatus})`,
+          notes:
+            matches.length > 1
+              ? `${matches.length} dokumen (${allNumbers.join(', ')})`
+              : latest.notes || `Tervalidasi (${latest.validationStatus})`,
         };
       }
 
@@ -115,16 +163,28 @@ export async function getAllFlowsFromDb(): Promise<ReferenceItem[]> {
       };
     });
 
-    // Periksa kelengkapan alur
+    // Periksa kelengkapan alur & apakah ada cabang dokumen yang belum dilanjutkan hingga PP
     const missingSteps = flowSteps.filter((s) => s.status === 'missing');
-    const isComplete = missingSteps.length === 0;
+    const danglingBranches = docs.filter(
+      (d) =>
+        d.documentType !== DocumentType.PP &&
+        d.documentType !== DocumentType.PURCHASE_RETURN &&
+        d.documentType !== DocumentType.CREDIT_NOTE &&
+        d.references.length === 0 &&
+        docs.some((other) => STEP_ORDER[other.documentType] > STEP_ORDER[d.documentType])
+    );
+
+    const isComplete = missingSteps.length === 0 && danglingBranches.length === 0;
 
     let missingDoc: string | undefined;
     let issueDetails: string | undefined;
 
-    if (!isComplete) {
+    if (missingSteps.length > 0) {
       missingDoc = missingSteps.map((m) => m.code).join(', ');
       issueDetails = `Dokumen ${missingDoc} belum terlampir pada alur pengadaan ini.`;
+    } else if (danglingBranches.length > 0) {
+      missingDoc = danglingBranches.map((b) => b.documentNumber).join(', ');
+      issueDetails = `Cabang ${missingDoc} belum dilengkapi dokumen lanjutannya.`;
     }
 
     result.push({
@@ -174,19 +234,68 @@ export async function createFlowInDb(data: {
     >
   >;
 }): Promise<ReferenceItem> {
-  const flowId = `FLOW-${Math.floor(1000 + Math.random() * 9000)}`;
+  // Jika salah satu dokumen (mis. BOM) sudah ada di Flow lain, satukan ke Flow ID tersebut (1 BOM = 1 FLOW)
+  let flowId = `FLOW-${Math.floor(1000 + Math.random() * 9000)}`;
+  for (const stepMeta of PIPELINE_STEPS) {
+    const stepData = data.steps[stepMeta.code];
+    if (stepData?.docNumber?.trim()) {
+      const existing = await db.document.findUnique({
+        where: { documentNumber: stepData.docNumber.trim() },
+        select: { referenceNumber: true },
+      });
+      if (existing?.referenceNumber?.startsWith('FLOW-')) {
+        flowId = existing.referenceNumber;
+        break;
+      }
+    }
+  }
+
   const createdDocIds: string[] = [];
+  let newlyCreatedCount = 0;
   const actorName = data.managedBy || 'User Dashboard';
 
   for (const stepMeta of PIPELINE_STEPS) {
     const stepData = data.steps[stepMeta.code];
     if (stepData && stepData.docNumber && stepData.docNumber.trim() !== '') {
+      const normalizedDocNumber = stepData.docNumber.trim();
       const docDate = stepData.date ? new Date(stepData.date) : new Date();
+
+      // Periksa apakah nomor dokumen sudah ada (mis. 1 BOM dipakai bersama oleh beberapa PR/alur)
+      const existingDoc = await db.document.findUnique({
+        where: { documentNumber: normalizedDocNumber },
+      });
+
+      if (existingDoc) {
+        if (existingDoc.documentType !== stepMeta.docType) {
+          throw new Error(
+            `Nomor dokumen "${normalizedDocNumber}" sudah terdaftar sebagai ${existingDoc.documentType}, bukan ${stepMeta.code}.`
+          );
+        }
+
+        createdDocIds.push(existingDoc.id);
+
+        await recordAuditLog({
+          documentId: existingDoc.id,
+          entityType: 'DOCUMENT',
+          entityId: existingDoc.id,
+          action: 'REUSE_SHARED_DOCUMENT',
+          performedBy: actorName,
+          actorUserId: data.actorUserId,
+          ipAddress: data.ipAddress,
+          details: {
+            flowId,
+            step: stepMeta.code,
+            docNumber: normalizedDocNumber,
+            originalFlowId: existingDoc.referenceNumber,
+          },
+        });
+        continue;
+      }
 
       const createdDoc = await db.document.create({
         data: {
           documentType: stepMeta.docType,
-          documentNumber: stepData.docNumber.trim(),
+          documentNumber: normalizedDocNumber,
           referenceNumber: flowId,
           documentDate: docDate,
           vendor: data.vendor,
@@ -200,6 +309,7 @@ export async function createFlowInDb(data: {
         },
       });
 
+      newlyCreatedCount++;
       createdDocIds.push(createdDoc.id);
 
       // Catat ke AuditLog (append-only dengan snapshot newValues)
@@ -219,9 +329,15 @@ export async function createFlowInDb(data: {
           amount: Number(createdDoc.amount),
           status: createdDoc.status,
         },
-        details: { flowId, step: stepMeta.code, docNumber: stepData.docNumber },
+        details: { flowId, step: stepMeta.code, docNumber: normalizedDocNumber },
       });
     }
+  }
+
+  if (newlyCreatedCount === 0) {
+    throw new Error(
+      'Minimal satu dokumen baru (misalnya PR atau PO) wajib diisi ketika menggunakan ulang dokumen BOM/referensi yang sudah ada.'
+    );
   }
 
   // Buat relasi berurutan di documentRelation jika ada >= 2 dokumen dan jalankan validator transisi
@@ -256,6 +372,7 @@ export async function linkDocumentToFlowInDb(data: {
   flowId: string;
   code: DocumentFlowCode;
   docNumber: string;
+  sourceDocNumber?: string;
   date?: string;
   notes?: string;
   performedBy?: string;
@@ -270,9 +387,12 @@ export async function linkDocumentToFlowInDb(data: {
   const actorName = data.performedBy || 'User Dashboard';
   const normalizedDocNumber = data.docNumber.trim();
 
-  // Ambil dokumen yang sudah ada pada flow ini untuk mewarisi judul, vendor, & amount
+  // Ambil dokumen yang sudah ada pada flow ini (termasuk relasi hulu) untuk mewarisi judul, vendor, & amount
   const existingDocs = await db.document.findMany({
     where: { referenceNumber: data.flowId },
+    include: {
+      referencedBy: { include: { sourceDocument: true } },
+    },
   });
 
   // Tangkap state lama jika documentNumber sudah pernah ada sebelumnya (untuk diff audit)
@@ -297,44 +417,69 @@ export async function linkDocumentToFlowInDb(data: {
 
   const docDate = data.date ? new Date(data.date) : new Date();
 
-  // Simpan dokumen baru ke PostgreSQL
-  const newDoc = await db.document.upsert({
-    where: { documentNumber: normalizedDocNumber },
-    update: {
-      referenceNumber: data.flowId,
-      documentType: stepMeta.docType,
-      vendor,
-      amount,
-      notes: data.notes || `Dilengkapi melalui alur ${data.flowId}`,
-      updatedAt: new Date(),
-    },
-    create: {
-      documentType: stepMeta.docType,
-      documentNumber: normalizedDocNumber,
-      referenceNumber: data.flowId,
-      documentDate: docDate,
-      vendor,
-      amount,
-      currency: 'IDR',
-      description,
-      notes: data.notes || `Dilengkapi melalui alur ${data.flowId}`,
-      status: DocumentStatus.APPROVED,
-      validationStatus: ValidationStatus.VALID,
-      createdBy: actorName,
-    },
-  });
+  if (existingTarget && existingTarget.documentType !== stepMeta.docType) {
+    throw new Error(
+      `Nomor dokumen "${normalizedDocNumber}" sudah terdaftar sebagai ${existingTarget.documentType}, bukan ${data.code}.`
+    );
+  }
+
+  const isSharedFromOtherFlow =
+    Boolean(existingTarget?.referenceNumber) && existingTarget?.referenceNumber !== data.flowId;
+
+  // Jika dokumen sudah ada di alur lain (mis. BOM yang dipakai bersama), gunakan ulang tanpa mencuri referenceNumber-nya
+  const newDoc = isSharedFromOtherFlow
+    ? (await db.document.findUniqueOrThrow({ where: { documentNumber: normalizedDocNumber } }))
+    : await db.document.upsert({
+        where: { documentNumber: normalizedDocNumber },
+        update: {
+          referenceNumber: data.flowId,
+          documentType: stepMeta.docType,
+          vendor,
+          amount,
+          notes: data.notes || `Dilengkapi melalui alur ${data.flowId}`,
+          updatedAt: new Date(),
+        },
+        create: {
+          documentType: stepMeta.docType,
+          documentNumber: normalizedDocNumber,
+          referenceNumber: data.flowId,
+          documentDate: docDate,
+          vendor,
+          amount,
+          currency: 'IDR',
+          description,
+          notes: data.notes || `Dilengkapi melalui alur ${data.flowId}`,
+          status: DocumentStatus.APPROVED,
+          validationStatus: ValidationStatus.VALID,
+          createdBy: actorName,
+        },
+      });
 
   // Hubungkan relasi sesuai urutan tahap PIPELINE_STEPS (BOM -> PR -> PO -> GR -> PI -> PP)
   const currentRank = STEP_ORDER[newDoc.documentType];
-  const otherDocs = existingDocs
+  const combinedDocs = new Map(existingDocs.map((d) => [d.id, d as typeof newDoc]));
+  for (const d of existingDocs) {
+    for (const rel of d.referencedBy) {
+      if (!combinedDocs.has(rel.sourceDocument.id)) {
+        combinedDocs.set(rel.sourceDocument.id, rel.sourceDocument);
+      }
+    }
+  }
+  const otherDocs = Array.from(combinedDocs.values())
     .filter((d) => d.id !== newDoc.id)
     .sort((a, b) => STEP_ORDER[a.documentType] - STEP_ORDER[b.documentType]);
 
   const precedingDocs = otherDocs.filter((d) => STEP_ORDER[d.documentType] < currentRank);
   const succeedingDocs = otherDocs.filter((d) => STEP_ORDER[d.documentType] > currentRank);
 
-  const prevDoc = precedingDocs[precedingDocs.length - 1];
-  const nextDoc = succeedingDocs[0];
+  // Jika user memilih Dokumen Induk (sourceDocNumber) secara spesifik di modal, gunakan dokumen tersebut sebagai source
+  const explicitSource = data.sourceDocNumber?.trim()
+    ? otherDocs.find((d) => d.documentNumber === data.sourceDocNumber?.trim()) ||
+      (await db.document.findUnique({ where: { documentNumber: data.sourceDocNumber.trim() } }))
+    : undefined;
+
+  const prevDoc = explicitSource || precedingDocs[precedingDocs.length - 1];
+  const nextDoc = explicitSource ? undefined : succeedingDocs[0];
 
   if (prevDoc) {
     try {
@@ -453,11 +598,45 @@ export async function deleteFlowFromDb(
     }
   }
 
-  const docIds = docs.map((d) => d.id);
-
-  if (docIds.length === 0) {
+  if (docs.length === 0) {
     throw new Error(`Alur atau dokumen "${flowId}" tidak ditemukan di database.`);
   }
+
+  // Pisahkan dokumen yang dipakai bersama oleh alur lain (mis. BOM dipakai beberapa PR) agar tidak ikut terhapus
+  const sharedToReassign: { id: string; nextFlowId: string }[] = [];
+  const docIdsToDelete: string[] = [];
+
+  for (const doc of docs) {
+    const otherDownstream = await db.documentRelation.findFirst({
+      where: {
+        sourceDocumentId: doc.id,
+        targetDocument: {
+          referenceNumber: { not: flowId },
+        },
+      },
+      include: {
+        targetDocument: { select: { referenceNumber: true } },
+      },
+    });
+
+    if (otherDownstream?.targetDocument.referenceNumber) {
+      sharedToReassign.push({
+        id: doc.id,
+        nextFlowId: otherDownstream.targetDocument.referenceNumber,
+      });
+    } else {
+      docIdsToDelete.push(doc.id);
+    }
+  }
+
+  for (const shared of sharedToReassign) {
+    await db.document.update({
+      where: { id: shared.id },
+      data: { referenceNumber: shared.nextFlowId },
+    });
+  }
+
+  const docIds = docIdsToDelete;
 
   // Catat AuditLog penghapusan sebelum dokumen dihapus (append-only, auditLog lama dipertahankan via SetNull)
   await recordAuditLog({
@@ -468,12 +647,22 @@ export async function deleteFlowFromDb(
     performedBy: actor?.performedBy || 'User Dashboard',
     actorUserId: actor?.actorUserId,
     ipAddress: actor?.ipAddress,
-    oldValues: docs.map((d) => ({
-      ...d,
-      amount: Number(d.amount),
-    })),
-    details: { flowId, deletedCount: docIds.length },
+    oldValues: docs
+      .filter((d) => docIds.includes(d.id))
+      .map((d) => ({
+        ...d,
+        amount: Number(d.amount),
+      })),
+    details: {
+      flowId,
+      deletedCount: docIds.length,
+      preservedSharedCount: sharedToReassign.length,
+    },
   });
+
+  if (docIds.length === 0) {
+    return { success: true, count: 0 };
+  }
 
   // Hapus relations, items, validation results, dan syncHistory terkait (auditLog tetap utuh!)
   await db.documentRelation.deleteMany({

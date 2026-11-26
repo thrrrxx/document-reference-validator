@@ -37,10 +37,10 @@ export default function SettingsHeader({ title, description }: SettingsHeaderPro
   return (
     <div className="space-y-4">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-[#0F172A] p-6 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-[#12141A] p-6 rounded-2xl border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-[#F8FAFC] tracking-tight">
               {title}
             </h1>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
@@ -48,14 +48,14 @@ export default function SettingsHeader({ title, description }: SettingsHeaderPro
               Workspace Controls
             </span>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-gray-500 dark:text-[#94A3B8] mt-1">
             {description}
           </p>
         </div>
       </div>
 
       {/* Settings Sub-navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-800 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-gray-200 dark:border-white/[0.08] pb-2 overflow-x-auto">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -65,7 +65,7 @@ export default function SettingsHeader({ title, description }: SettingsHeaderPro
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition whitespace-nowrap ${
                 tab.isActive
                   ? 'bg-blue-600 text-white shadow-xs shadow-blue-200 dark:shadow-none'
-                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/80 hover:text-gray-900 dark:hover:text-white'
+                  : 'text-gray-600 dark:text-[#94A3B8] hover:bg-gray-100 dark:hover:bg-[#1A1D24]/80 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               <Icon className="w-4 h-4" />

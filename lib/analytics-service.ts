@@ -402,6 +402,44 @@ export async function getFlowLineageGraph(flowId: string): Promise<FlowLineageGr
     });
   }
 
+  // Sertakan seluruh dokumen yang terhubung (upstream & downstream via DocumentRelation) agar percabangan 1:N (mis. 1 BOM -> banyak PR) tampil utuh di DAG
+  const seenDocIds = new Set(docs.map((d) => d.id));
+  let frontierIds = docs
+    .flatMap((d) => [
+      ...d.referencedBy.map((r) => r.sourceDocumentId),
+      ...d.references.map((r) => r.targetDocumentId),
+    ])
+    .filter((id) => !seenDocIds.has(id));
+
+  while (frontierIds.length > 0) {
+    const connectedDocs = await db.document.findMany({
+      where: { id: { in: Array.from(new Set(frontierIds)) } },
+      include: {
+        items: true,
+        references: true,
+        referencedBy: true,
+      },
+      orderBy: { documentDate: 'asc' },
+    });
+    frontierIds = [];
+    for (const c of connectedDocs) {
+      if (!seenDocIds.has(c.id)) {
+        seenDocIds.add(c.id);
+        docs.push(c);
+        for (const rel of c.referencedBy) {
+          if (!seenDocIds.has(rel.sourceDocumentId)) {
+            frontierIds.push(rel.sourceDocumentId);
+          }
+        }
+        for (const rel of c.references) {
+          if (!seenDocIds.has(rel.targetDocumentId)) {
+            frontierIds.push(rel.targetDocumentId);
+          }
+        }
+      }
+    }
+  }
+
   const docIds = docs.map((d) => d.id);
   const relations =
     docIds.length > 0

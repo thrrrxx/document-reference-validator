@@ -66,7 +66,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
 
 
   return (
-    <div className="min-h-screen flex bg-gray-50 dark:bg-[#0B0F17] text-gray-900 dark:text-gray-100 transition-colors duration-200">
+    <div className="min-h-screen flex bg-gray-50 dark:bg-[#0A0B0E] text-gray-900 dark:text-[#F8FAFC] transition-colors duration-200">
       {/* 1. Sidebar Component (Desktop sticky & Mobile Drawer) */}
       <Sidebar
         isOpen={isMobileMenuOpen}
@@ -76,13 +76,13 @@ export default function MainLayout({ children }: MainLayoutProps) {
       {/* 2. Main Content Wrapper */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Sticky Top Header */}
-        <header className="h-16 bg-white dark:bg-[#0F172A] border-b border-gray-200 dark:border-gray-800 sticky top-0 z-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between shadow-xs transition-colors duration-200">
+        <header className="h-16 bg-white dark:bg-[#12141A] border-b border-gray-200 dark:border-white/[0.08] sticky top-0 z-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between shadow-xs transition-colors duration-200">
           {/* Left section: Hamburger (Mobile) + Global Search */}
           <div className="flex items-center gap-4 flex-1 max-w-xl">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition focus:outline-hidden"
+              className="lg:hidden p-2 rounded-lg text-gray-500 dark:text-[#94A3B8] hover:text-gray-900 dark:hover:text-neutral-100 hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition focus:outline-hidden"
               aria-label="Open sidebar"
             >
               <Menu className="w-5 h-5" />
@@ -90,14 +90,14 @@ export default function MainLayout({ children }: MainLayoutProps) {
 
             {/* Search Bar */}
             <div className="relative w-full max-w-md hidden sm:block">
-              <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-gray-400 dark:text-gray-500 pointer-events-none" />
+              <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-gray-400 dark:text-[#94A3B8] pointer-events-none" />
               <input
                 type="text"
                 placeholder={t('Cari referensi, dokumen, atau tag...', 'Search references, documents, or tags...')}
-                className="w-full bg-gray-50/80 dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-800 focus:bg-white dark:focus:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 pl-10 pr-12 py-2 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                className="w-full bg-gray-50/80 dark:bg-[#1A1D24] hover:bg-gray-50 dark:hover:bg-[#1A1D24] focus:bg-white dark:focus:bg-[#1A1D24] text-sm text-gray-900 dark:text-[#F8FAFC] placeholder:text-gray-400 dark:placeholder:text-[#94A3B8] pl-10 pr-12 py-2 border border-gray-200 dark:border-white/[0.08] rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
               />
               <div className="absolute right-2.5 top-2.5 flex items-center gap-0.5 pointer-events-none">
-                <kbd className="px-1.5 py-0.5 text-[10px] font-semibold text-gray-400 dark:text-gray-400 bg-gray-200/60 dark:bg-gray-700/60 rounded border border-gray-300/50 dark:border-gray-600/50">
+                <kbd className="px-1.5 py-0.5 text-[10px] font-semibold text-gray-400 dark:text-[#94A3B8] bg-gray-200/60 dark:bg-[#12141A] rounded border border-gray-300/50 dark:border-white/[0.08]">
                   Ctrl K
                 </kbd>
               </div>
@@ -107,8 +107,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
           {/* Right section: System Status, ThemeToggle, Notifications & Profile Shortcut */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* System Status Pill */}
-            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-[#10B981]/10 border border-emerald-200/60 dark:border-[#10B981]/30 text-emerald-700 dark:text-[#10B981] text-xs font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#10B981] animate-pulse" />
               <span>Validator Online</span>
             </div>
 
@@ -119,12 +119,12 @@ export default function MainLayout({ children }: MainLayoutProps) {
             <ThemeToggle />
 
 
-            <div className="h-6 w-px bg-gray-200 dark:bg-gray-700 mx-0.5 sm:mx-1 hidden sm:block" />
+            <div className="h-6 w-px bg-gray-200 dark:bg-neutral-700 mx-0.5 sm:mx-1 hidden sm:block" />
 
             {/* Quick Profile Icon link */}
             <Link
               href="/dashboard/settings/profile"
-              className="flex items-center gap-2 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition group"
+              className="flex items-center gap-2 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition group"
               title="View profile settings"
             >
               <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-semibold text-xs flex items-center justify-center shadow-xs group-hover:bg-blue-700 transition uppercase overflow-hidden">

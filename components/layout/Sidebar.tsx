@@ -13,7 +13,8 @@ import {
   LogOut,
   User,
   X,
-  ShieldCheck
+  ShieldCheck,
+  FileText
 } from 'lucide-react';
 import { useLanguage } from '@/components/i18n/LanguageContext';
 
@@ -109,7 +110,7 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
       window.removeEventListener('references-updated', handleUpdate);
       window.removeEventListener('user-profile-updated', handleUserUpdate);
     };
-  }, [fetchStats, fetchUser, pathname]);
+  }, [fetchStats, fetchUser]);
 
   const navigationItems: NavItem[] = useMemo(() => [
     {
@@ -132,6 +133,20 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
           badge: missingCount > 0 ? missingCount : undefined,
         },
         { name: t('Lengkap', 'Complete'), path: '/dashboard/references?status=complete' },
+      ],
+    },
+    {
+      name: 'DocumentContents',
+      label: t('Isi Dokumen', 'Document Contents'),
+      path: '/dashboard/documents',
+      icon: FileText,
+      subItems: [
+        { name: 'BOM — Bill of Materials', path: '/dashboard/documents/bom' },
+        { name: 'PR — Purchase Requisition', path: '/dashboard/documents/pr' },
+        { name: 'PO — Purchase Order', path: '/dashboard/documents/po' },
+        { name: 'GRN — Goods Received Note', path: '/dashboard/documents/grn' },
+        { name: 'PI — Purchase Invoice', path: '/dashboard/documents/pi' },
+        { name: 'PP — Payment Proof', path: '/dashboard/documents/pp' },
       ],
     },
     {
@@ -246,23 +261,23 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
   })();
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-[#0F172A] border-r border-gray-200 dark:border-gray-800 transition-colors duration-200">
+    <div className="flex flex-col h-full bg-white dark:bg-[#12141A] border-r border-gray-200 dark:border-white/[0.08] transition-colors duration-200">
       {/* 1. Header / Logo Area */}
-      <div className="h-16 px-6 flex items-center justify-between border-b border-gray-100 dark:border-gray-800/80 flex-shrink-0">
+      <div className="h-16 px-6 flex items-center justify-between border-b border-gray-100 dark:border-white/[0.08] flex-shrink-0">
         <Link href="/dashboard" className="flex items-center gap-3 group" onClick={onClose}>
-          <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shadow-blue-200 group-hover:bg-blue-700 transition">
+          <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shadow-blue-200 dark:shadow-none group-hover:bg-blue-700 transition">
             V
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-gray-900 dark:text-white text-base leading-tight">Validex</span>
-            <span className="text-[11px] text-gray-400 dark:text-gray-500 font-medium tracking-tight">Validate. Organize. Trust.</span>
+            <span className="font-bold text-gray-900 dark:text-[#F8FAFC] text-base leading-tight">Validex</span>
+            <span className="text-[11px] text-gray-400 dark:text-[#94A3B8] font-medium tracking-tight">Validate. Organize. Trust.</span>
           </div>
         </Link>
         {/* Close Button for Mobile */}
         <button
           type="button"
           onClick={onClose}
-          className="lg:hidden p-1.5 rounded-lg text-gray-400 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          className="lg:hidden p-1.5 rounded-lg text-gray-400 dark:text-[#94A3B8] hover:text-gray-700 dark:hover:text-neutral-200 hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition"
           aria-label="Close sidebar"
         >
           <X className="w-5 h-5" />
@@ -271,7 +286,7 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
 
       {/* 2. Scrollable Navigation List */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 custom-scrollbar">
-        <div className="px-3 pb-2 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+        <div className="px-3 pb-2 text-[11px] font-semibold text-gray-400 dark:text-[#94A3B8] uppercase tracking-wider">
           Main Navigation
         </div>
 
@@ -287,15 +302,15 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
                 <div
                   className={`group flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer select-none ${
                     parentActive
-                      ? 'bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 font-semibold'
-                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60 hover:text-gray-900 dark:hover:text-white'
+                      ? 'bg-blue-50/70 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold'
+                      : 'text-gray-600 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
                   }`}
                   onClick={() => toggleExpand(item.name)}
                 >
                   <div className="flex items-center gap-3">
                     <Icon
                       className={`w-5 h-5 flex-shrink-0 transition ${
-                        parentActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300'
+                        parentActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-[#94A3B8] group-hover:text-gray-600 dark:group-hover:text-neutral-300'
                       }`}
                     />
                     <span>{item.label}</span>
@@ -306,11 +321,11 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
                         {item.badge}
                       </span>
                     )}
-                    <span className="text-gray-400 dark:text-gray-500 transition-transform duration-200">
+                    <span className="text-gray-400 dark:text-[#94A3B8] transition-transform duration-200">
                       {isExpanded ? (
-                        <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                        <ChevronDown className="w-4 h-4 text-gray-500 dark:text-[#94A3B8]" />
                       ) : (
-                        <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+                        <ChevronRight className="w-4 h-4 text-gray-400 dark:text-[#94A3B8]" />
                       )}
                     </span>
                   </div>
@@ -321,14 +336,14 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
                   onClick={onClose}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition ${
                     parentActive
-                      ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500'
-                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60 hover:text-gray-900 dark:hover:text-white'
+                      ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500'
+                      : 'text-gray-600 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <Icon
                       className={`w-5 h-5 flex-shrink-0 ${
-                        parentActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-gray-500'
+                        parentActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-[#94A3B8]'
                       }`}
                     />
                     <span>{item.label}</span>
@@ -353,8 +368,8 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
                         onClick={onClose}
                         className={`flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition ${
                           active
-                            ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 font-semibold border-l-2 border-blue-600 dark:border-blue-500'
-                            : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800/60 hover:text-gray-900 dark:hover:text-white'
+                            ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold border-l-2 border-blue-600 dark:border-blue-500'
+                            : 'text-gray-500 dark:text-[#94A3B8] hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
                         }`}
                       >
                         <span className="truncate">{sub.name}</span>
@@ -374,10 +389,10 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
 
         {/* 3. Divider & Secondary items */}
         <div className="pt-4 pb-2">
-          <div className="border-t border-gray-100 dark:border-gray-800/80" />
+          <div className="border-t border-gray-100 dark:border-white/[0.08]" />
         </div>
 
-        <div className="px-3 pb-2 text-[11px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+        <div className="px-3 pb-2 text-[11px] font-semibold text-gray-400 dark:text-[#94A3B8] uppercase tracking-wider">
           {t('Bantuan', 'Support')}
         </div>
 
@@ -386,23 +401,23 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
             pathname.startsWith('/dashboard/help')
-              ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500'
-              : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60 hover:text-gray-900 dark:hover:text-white'
+              ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500'
+              : 'text-gray-600 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
           }`}
         >
-          <HelpCircle className="w-5 h-5 text-gray-400 dark:text-gray-500" />
+          <HelpCircle className="w-5 h-5 text-gray-400 dark:text-[#94A3B8]" />
           <span>{t('Pusat Bantuan', 'Help & Support')}</span>
         </Link>
       </nav>
 
       {/* 4. User Profile Section & Dropdown */}
-      <div className="p-3 border-t border-gray-100 dark:border-gray-800/80 flex-shrink-0 relative">
+      <div className="p-3 border-t border-gray-100 dark:border-white/[0.08] flex-shrink-0 relative">
         {/* Dropdown Popover */}
         {isProfileMenuOpen && (
-          <div className="absolute bottom-full left-3 right-3 mb-2 bg-white dark:bg-[#1E293B] rounded-xl shadow-xl border border-gray-100 dark:border-gray-700/80 py-1.5 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
-            <div className="px-3.5 py-2 border-b border-gray-100 dark:border-gray-700/80">
-              <p className="text-xs font-semibold text-gray-900 dark:text-white">{t('Masuk sebagai', 'Signed in as')}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{userDisplayEmail || userDisplayName}</p>
+          <div className="absolute bottom-full left-3 right-3 mb-2 bg-white dark:bg-[#1A1D24] rounded-xl shadow-xl border border-gray-100 dark:border-white/[0.08] py-1.5 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
+            <div className="px-3.5 py-2 border-b border-gray-100 dark:border-white/[0.08]">
+              <p className="text-xs font-semibold text-gray-900 dark:text-[#F8FAFC]">{t('Masuk sebagai', 'Signed in as')}</p>
+              <p className="text-xs text-gray-500 dark:text-[#94A3B8] truncate">{userDisplayEmail || userDisplayName}</p>
             </div>
 
             <Link
@@ -411,9 +426,9 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
                 setIsProfileMenuOpen(false);
                 onClose();
               }}
-              className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/60 hover:text-gray-900 dark:hover:text-white transition"
+              className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-white transition"
             >
-              <User className="w-4 h-4 text-gray-400 dark:text-gray-400" />
+              <User className="w-4 h-4 text-gray-400 dark:text-[#94A3B8]" />
               <span>{t('Profil Saya', 'My Profile')}</span>
             </Link>
 
@@ -423,13 +438,13 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
                 setIsProfileMenuOpen(false);
                 onClose();
               }}
-              className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/60 hover:text-gray-900 dark:hover:text-white transition"
+              className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-white transition"
             >
-              <Settings className="w-4 h-4 text-gray-400 dark:text-gray-400" />
+              <Settings className="w-4 h-4 text-gray-400 dark:text-[#94A3B8]" />
               <span>{t('Pengaturan', 'Settings')}</span>
             </Link>
 
-            <div className="border-t border-gray-100 dark:border-gray-700/80 my-1" />
+            <div className="border-t border-gray-100 dark:border-white/[0.08] my-1" />
 
             <button
               type="button"
@@ -446,12 +461,12 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-          className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/60 transition text-left cursor-pointer"
+          className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 transition text-left cursor-pointer"
           aria-expanded={isProfileMenuOpen}
           aria-haspopup="true"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center flex-shrink-0 border border-blue-200 dark:border-blue-800 uppercase overflow-hidden">
+            <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-bold text-xs flex items-center justify-center flex-shrink-0 border border-blue-200 dark:border-blue-500/30 uppercase overflow-hidden">
               {currentUser?.image ? (
                 <img
                   src={currentUser.image}
@@ -464,13 +479,13 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{userDisplayName}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{userDisplayEmail}</p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-[#F8FAFC] truncate">{userDisplayName}</p>
+              <p className="text-xs text-gray-500 dark:text-[#94A3B8] truncate">{userDisplayEmail}</p>
             </div>
           </div>
           <ChevronDown
-            className={`w-4 h-4 text-gray-400 dark:text-gray-500 transition-transform duration-200 ${
-              isProfileMenuOpen ? 'rotate-180 text-gray-600 dark:text-gray-300' : ''
+            className={`w-4 h-4 text-gray-400 dark:text-[#94A3B8] transition-transform duration-200 ${
+              isProfileMenuOpen ? 'rotate-180 text-gray-600 dark:text-neutral-300' : ''
             }`}
           />
         </button>
@@ -486,12 +501,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       <aside className="hidden lg:block w-[280px] h-screen sticky top-0 flex-shrink-0 z-30">
         <Suspense
           fallback={
-            <div className="w-[280px] h-screen bg-white dark:bg-[#0F172A] border-r border-gray-200 dark:border-gray-800 p-6">
-              <div className="h-8 bg-gray-100 dark:bg-gray-800 rounded animate-pulse mb-6" />
+            <div className="w-[280px] h-screen bg-white dark:bg-[#12141A] border-r border-gray-200 dark:border-white/[0.08] p-6">
+              <div className="h-8 bg-gray-100 dark:bg-[#1A1D24] rounded animate-pulse mb-6" />
               <div className="space-y-3">
-                <div className="h-6 bg-gray-100 dark:bg-gray-800 rounded animate-pulse" />
-                <div className="h-6 bg-gray-100 dark:bg-gray-800 rounded animate-pulse" />
-                <div className="h-6 bg-gray-100 dark:bg-gray-800 rounded animate-pulse" />
+                <div className="h-6 bg-gray-100 dark:bg-[#1A1D24] rounded animate-pulse" />
+                <div className="h-6 bg-gray-100 dark:bg-[#1A1D24] rounded animate-pulse" />
+                <div className="h-6 bg-gray-100 dark:bg-[#1A1D24] rounded animate-pulse" />
               </div>
             </div>
           }
@@ -510,14 +525,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 w-[280px] bg-white dark:bg-[#0F172A] border-r border-gray-200 dark:border-gray-800 z-50 lg:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${
+        className={`fixed top-0 bottom-0 left-0 w-[280px] bg-white dark:bg-[#12141A] border-r border-gray-200 dark:border-white/[0.08] z-50 lg:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <Suspense
           fallback={
-            <div className="w-full h-full bg-white dark:bg-[#0F172A] p-6">
-              <div className="h-8 bg-gray-100 dark:bg-gray-800 rounded animate-pulse mb-6" />
+            <div className="w-full h-full bg-white dark:bg-[#12141A] p-6">
+              <div className="h-8 bg-gray-100 dark:bg-[#1A1D24] rounded animate-pulse mb-6" />
             </div>
           }
         >

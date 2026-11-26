@@ -100,10 +100,10 @@ export function middleware(request: NextRequest) {
   }
 
   // 3. Rate Limiting untuk Endpoint Autentikasi Sensitif (/api/auth/login, /api/auth/signup)
-  // Maksimal 10 percobaan per 60 detik per IP (Anti Brute-Force & Credential Stuffing)
+  // Maksimal 15 percobaan per 60 detik per IP (Anti Brute-Force & Credential Stuffing)
   if (pathname === '/api/auth/login' || pathname === '/api/auth/signup') {
     const rateLimitKey = `auth:${clientIp}`;
-    const { allowed, remaining, retryAfter } = checkRateLimit(rateLimitKey, 10, 60);
+    const { allowed, retryAfter } = checkRateLimit(rateLimitKey, 15, 60);
 
     if (!allowed) {
       console.warn(`[DDoS Shield] Rate limit terlampaui untuk ${pathname} oleh IP: ${clientIp}`);
@@ -119,7 +119,7 @@ export function middleware(request: NextRequest) {
           headers: {
             'Content-Type': 'application/json',
             'Retry-After': String(retryAfter),
-            'X-RateLimit-Limit': '10',
+            'X-RateLimit-Limit': '15',
             'X-RateLimit-Remaining': '0',
           },
         }
@@ -127,14 +127,20 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // 4. Rate Limiting untuk Endpoint API Umum (/api/*)
-  // Maksimal 60 request per menit per IP (Anti L7 HTTP Flood DDoS)
+  // 4. Cek autentikasi lebih awal untuk menentukan kuota rate limit API
+  const isAuthenticated = hasSessionCookie(request);
+
+  // Rate Limiting untuk Endpoint API Umum (/api/*)
+  // Development: 600 req/menit (mendukung React Strict Mode & navigasi cepat)
+  // Production: 300 req/menit untuk user terautentikasi, 60 req/menit untuk anonim
   if (pathname.startsWith('/api/')) {
-    const rateLimitKey = `api:${clientIp}`;
-    const { allowed, retryAfter } = checkRateLimit(rateLimitKey, 60, 60);
+    const isDev = process.env.NODE_ENV !== 'production';
+    const maxApiRequests = isDev ? 600 : isAuthenticated ? 300 : 60;
+    const rateLimitKey = `api:${isAuthenticated ? 'auth' : 'anon'}:${clientIp}`;
+    const { allowed, retryAfter } = checkRateLimit(rateLimitKey, maxApiRequests, 60);
 
     if (!allowed) {
-      console.warn(`[DDoS Shield] General API Rate limit terlampaui oleh IP: ${clientIp}`);
+      console.warn(`[DDoS Shield] General API Rate limit (${maxApiRequests}/60s) terlampaui oleh IP: ${clientIp}`);
       return new NextResponse(
         JSON.stringify({
           success: false,
@@ -154,7 +160,6 @@ export function middleware(request: NextRequest) {
   }
 
   // 5. Auth Guard untuk Halaman Dashboard & API Terproteksi
-  const isAuthenticated = hasSessionCookie(request);
 
   if (pathname.startsWith('/dashboard') && !isAuthenticated) {
     const loginUrl = new URL('/auth/login', request.url);
