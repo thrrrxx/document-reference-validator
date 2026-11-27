@@ -223,6 +223,14 @@ export async function createFlowInDb(data: {
   managedBy?: string;
   actorUserId?: string;
   ipAddress?: string;
+  bomItems?: {
+    itemCode: string;
+    itemName: string;
+    unit?: string;
+    quantity: number;
+    unitPrice?: number;
+    bomRatio?: number;
+  }[];
   steps: Partial<
     Record<
       DocumentFlowCode,
@@ -292,6 +300,12 @@ export async function createFlowInDb(data: {
         continue;
       }
 
+      const validBomItems =
+        stepMeta.code === 'BOM' && data.bomItems
+          ? data.bomItems.filter((it) => it.itemCode.trim() && it.itemName.trim())
+          : [];
+      const bomQtySum = validBomItems.reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
+
       const createdDoc = await db.document.create({
         data: {
           documentType: stepMeta.docType,
@@ -301,11 +315,30 @@ export async function createFlowInDb(data: {
           vendor: data.vendor,
           amount: data.totalAmount,
           currency: 'IDR',
+          quantity: stepMeta.code === 'BOM' && validBomItems.length > 0 ? bomQtySum : undefined,
           description: data.title,
           notes: stepData.notes || `Tahap ${stepMeta.code} pada alur ${flowId}`,
           status: DocumentStatus.SUBMITTED,
           validationStatus: ValidationStatus.VALID,
           createdBy: actorName,
+          items:
+            validBomItems.length > 0
+              ? {
+                  create: validBomItems.map((it) => {
+                    const price = Number(it.unitPrice) || 0;
+                    const qty = Number(it.quantity) || 0;
+                    return {
+                      itemCode: it.itemCode.trim(),
+                      itemName: it.itemName.trim(),
+                      uom: it.unit?.trim() || 'PCS',
+                      quantity: qty,
+                      unitPrice: price,
+                      totalPrice: qty * price,
+                      bomRatio: it.bomRatio !== undefined ? Number(it.bomRatio) : 1,
+                    };
+                  }),
+                }
+              : undefined,
         },
       });
 

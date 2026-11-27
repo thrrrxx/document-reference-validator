@@ -12,6 +12,7 @@ const itemSchema = z.object({
   unit: z.string().optional(),
   quantity: z.number().min(0),
   unitPrice: z.number().min(0),
+  bomRatio: z.number().min(0).nullable().optional(),
   notes: z.string().optional(),
 });
 
@@ -21,6 +22,7 @@ const updateDocumentSchema = z.object({
   amount: z.number().min(0).optional(),
   quantity: z.number().min(0).nullable().optional(),
   batchQuantity: z.number().min(0).nullable().optional(),
+  productionBatch: z.string().nullable().optional(),
   taxAmount: z.number().min(0).optional(),
   taxRate: z.number().min(0).optional(),
   withholdingTax: z.number().min(0).optional(),
@@ -106,7 +108,7 @@ export async function PATCH(
     if (data.items && data.items.length > 0) {
       const itemsSubtotal = data.items.reduce((sum, it) => sum + it.quantity * it.unitPrice, 0);
       const itemsQty = data.items.reduce((sum, it) => sum + it.quantity, 0);
-      if (computedAmount === undefined || computedAmount === 0) {
+      if ((computedAmount === undefined || computedAmount === 0) && itemsSubtotal > 0) {
         computedAmount = itemsSubtotal + (data.taxAmount ?? Number(existing.taxAmount ?? 0)) - (data.discountAmount ?? Number(existing.discountAmount ?? 0));
       }
       if (computedQuantity === undefined || computedQuantity === null) {
@@ -127,9 +129,15 @@ export async function PATCH(
               quantity: it.quantity,
               unitPrice: it.unitPrice,
               totalPrice: it.quantity * it.unitPrice,
+              bomRatio: it.bomRatio !== undefined && it.bomRatio !== null ? it.bomRatio : null,
             })),
           });
         }
+      }
+
+      if (data.productionBatch !== undefined) {
+        const batchVal = data.productionBatch?.trim() || null;
+        await tx.$executeRaw`UPDATE "document" SET "productionBatch" = ${batchVal} WHERE "id" = ${id}`;
       }
 
       return tx.document.update({

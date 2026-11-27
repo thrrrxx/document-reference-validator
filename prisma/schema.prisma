@@ -52,6 +52,7 @@ model Document {
   baseCurrencyAmount Decimal?           @db.Decimal(15, 2)
   quantity           Decimal?           @db.Decimal(15, 2)
   batchQuantity      Decimal?           @db.Decimal(15, 2)
+  productionBatch    String?
   taxAmount          Decimal?           @default(0) @db.Decimal(15, 2)
   taxRate            Decimal?           @default(0) @db.Decimal(5, 2)
   withholdingTax     Decimal?           @default(0) @db.Decimal(15, 2)

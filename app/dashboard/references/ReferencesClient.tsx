@@ -71,6 +71,9 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
       PP: '',
     },
   });
+  const [bomMaterials, setBomMaterials] = useState<
+    { itemCode: string; itemName: string; unit: string; quantity: string; bomRatio: string }[]
+  >([]);
 
   // Sync with URL query parameter
   useEffect(() => {
@@ -178,6 +181,16 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
         }
       });
 
+      const validBomItems = bomMaterials
+        .filter((m) => m.itemCode.trim() && m.itemName.trim())
+        .map((m) => ({
+          itemCode: m.itemCode.trim(),
+          itemName: m.itemName.trim(),
+          unit: m.unit.trim() || 'PCS',
+          quantity: Number(m.quantity) || 1,
+          bomRatio: Number(m.bomRatio) || 1,
+        }));
+
       const res = await fetch('/api/references', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -186,6 +199,7 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
           vendor: newFlowForm.vendor,
           totalAmount: numericAmount,
           managedBy: newFlowForm.managedBy || 'User Dashboard',
+          bomItems: validBomItems.length > 0 ? validBomItems : undefined,
           steps: stepsPayload,
         }),
       });
@@ -197,6 +211,7 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
 
       showNotification(`Alur dokumen ${json.data.id} berhasil disimpan ke PostgreSQL!`);
       setIsCreateModalOpen(false);
+      setBomMaterials([]);
       setNewFlowForm({
         title: '',
         vendor: '',
@@ -781,6 +796,105 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                   ))}
                 </div>
               </div>
+
+              {/* Field 4: Daftar Material BOM (Opsional - multi material e.g. AIS VT) */}
+              {newFlowForm.steps.BOM.trim() !== '' && (
+                <div className="space-y-2.5 pt-3 border-t border-gray-100 dark:border-white/[0.08]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-neutral-300">
+                        Daftar Material BOM (Opsional — mis. Komponen AIS VT)
+                      </h4>
+                      <p className="text-[11px] text-gray-500 dark:text-[#94A3B8]">
+                        Tambahkan berbagai material penyusun BOM ini (bisa juga diisi/diedit nanti di menu Isi Dokumen &rarr; BOM).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBomMaterials((prev) => [
+                          ...prev,
+                          {
+                            itemCode: `MAT-${String(prev.length + 1).padStart(3, '0')}`,
+                            itemName: '',
+                            unit: 'PCS',
+                            quantity: '1',
+                            bomRatio: '1',
+                          },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 transition"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Tambah Material</span>
+                    </button>
+                  </div>
+
+                  {bomMaterials.length > 0 && (
+                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                      {bomMaterials.map((mat, idx) => (
+                        <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                          <input
+                            type="text"
+                            placeholder="Kode"
+                            value={mat.itemCode}
+                            onChange={(e) =>
+                              setBomMaterials((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, itemCode: e.target.value } : r))
+                              )
+                            }
+                            className="col-span-3 px-2.5 py-1.5 bg-gray-50 dark:bg-[#1A1D24] rounded-lg border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-[#F8FAFC]"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Nama Material (mis. Kabel / PCB / Box)"
+                            value={mat.itemName}
+                            onChange={(e) =>
+                              setBomMaterials((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, itemName: e.target.value } : r))
+                              )
+                            }
+                            className="col-span-4 px-2.5 py-1.5 bg-gray-50 dark:bg-[#1A1D24] rounded-lg border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-[#F8FAFC]"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Satuan"
+                            value={mat.unit}
+                            onChange={(e) =>
+                              setBomMaterials((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, unit: e.target.value } : r))
+                              )
+                            }
+                            className="col-span-2 px-2 py-1.5 bg-gray-50 dark:bg-[#1A1D24] rounded-lg border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-[#F8FAFC]"
+                          />
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Qty"
+                            value={mat.quantity}
+                            onChange={(e) =>
+                              setBomMaterials((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, quantity: e.target.value } : r))
+                              )
+                            }
+                            className="col-span-2 px-2 py-1.5 bg-gray-50 dark:bg-[#1A1D24] rounded-lg border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-[#F8FAFC]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBomMaterials((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="col-span-1 p-1.5 text-gray-400 hover:text-rose-500 transition flex justify-center"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Submit Buttons */}
               <div className="pt-4 border-t border-gray-100 dark:border-white/[0.08] flex items-center justify-end gap-3">

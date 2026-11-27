@@ -13,6 +13,18 @@ const createFlowSchema = z.object({
   vendor: z.string().min(2, 'Nama vendor wajib diisi'),
   totalAmount: z.number().min(0, 'Nilai nominal harus >= 0'),
   managedBy: z.string().optional(),
+  bomItems: z
+    .array(
+      z.object({
+        itemCode: z.string().min(1),
+        itemName: z.string().min(1),
+        unit: z.string().optional(),
+        quantity: z.number().min(0),
+        unitPrice: z.number().min(0).optional(),
+        bomRatio: z.number().min(0).optional(),
+      })
+    )
+    .optional(),
   steps: z.record(
     z.object({
       docNumber: z.string(),

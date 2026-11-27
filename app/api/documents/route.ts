@@ -83,6 +83,15 @@ export async function GET(request: Request) {
       orderBy: { createdAt: 'desc' },
     });
 
+    // Ambil productionBatch lewat raw query agar tetap terbaca meskipun Prisma Client dev server belum direstart
+    const batchRows =
+      docs.length > 0
+        ? await db.$queryRaw<{ id: string; productionBatch: string | null }[]>`
+            SELECT "id", "productionBatch" FROM "document"
+          `
+        : [];
+    const batchMap = new Map(batchRows.map((r) => [r.id, r.productionBatch || '']));
+
     const serialized = docs.map((d) => ({
       id: d.id,
       documentType: d.documentType,
@@ -94,6 +103,7 @@ export async function GET(request: Request) {
       currency: d.currency,
       quantity: d.quantity !== null ? Number(d.quantity) : null,
       batchQuantity: d.batchQuantity !== null ? Number(d.batchQuantity) : null,
+      productionBatch: batchMap.get(d.id) ?? d.productionBatch ?? '',
       taxAmount: d.taxAmount !== null ? Number(d.taxAmount) : 0,
       taxRate: d.taxRate !== null ? Number(d.taxRate) : 0,
       withholdingTax: d.withholdingTax !== null ? Number(d.withholdingTax) : 0,
@@ -113,6 +123,7 @@ export async function GET(request: Request) {
         quantity: Number(it.quantity) || 0,
         unitPrice: Number(it.unitPrice) || 0,
         totalPrice: Number(it.totalPrice) || 0,
+        bomRatio: it.bomRatio !== null ? Number(it.bomRatio) : 1,
       })),
       upstreamDocs: d.referencedBy.map((r) => ({
         relationId: r.id,

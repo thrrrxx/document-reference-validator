@@ -89,6 +89,7 @@ interface DocumentItemRow {
   quantity: number;
   unitPrice: number;
   totalPrice?: number;
+  bomRatio?: number;
   notes?: string;
 }
 
@@ -111,6 +112,7 @@ interface DocumentRecord {
   currency: string;
   quantity: number | null;
   batchQuantity: number | null;
+  productionBatch: string;
   taxAmount: number;
   taxRate: number;
   withholdingTax: number;
@@ -125,6 +127,21 @@ interface DocumentRecord {
   downstreamDocs: RelatedDocSummary[];
 }
 
+const STATUS_BADGE_CLASSES: Record<DocumentRecord['status'], string> = {
+  APPROVED:
+    'bg-emerald-50 dark:bg-[#10B981]/15 text-emerald-700 dark:text-[#10B981] border-emerald-200 dark:border-[#10B981]/30',
+  SUBMITTED:
+    'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/30',
+  DRAFT:
+    'bg-amber-50 dark:bg-[#FDA600]/15 text-amber-700 dark:text-[#FDA600] border-amber-200 dark:border-[#FDA600]/30',
+  REJECTED:
+    'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30',
+  ARCHIVED:
+    'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-500/30',
+  VOID:
+    'bg-gray-100 dark:bg-[#1A1D24] text-gray-500 dark:text-[#94A3B8] border-gray-200 dark:border-white/[0.08] line-through',
+};
+
 function formatRupiah(amount: number): string {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -135,6 +152,7 @@ function formatRupiah(amount: number): string {
 
 export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
   const meta = DOC_TYPE_META[slug];
+  const isBom = slug === 'bom';
   const [docs, setDocs] = useState<DocumentRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -149,7 +167,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
     description: '',
     amount: '',
     quantity: '',
-    batchQuantity: '',
+    productionBatch: '',
     taxAmount: '',
     withholdingTax: '',
     discountAmount: '',
@@ -191,6 +209,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
       (d) =>
         d.documentNumber.toLowerCase().includes(q) ||
         (d.referenceNumber || '').toLowerCase().includes(q) ||
+        (d.productionBatch || '').toLowerCase().includes(q) ||
         d.vendor.toLowerCase().includes(q) ||
         d.description.toLowerCase().includes(q) ||
         d.items.some(
@@ -204,10 +223,11 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
   const stats = useMemo(() => {
     const totalCount = docs.length;
     const totalAmount = docs.reduce((acc, d) => acc + (d.amount || 0), 0);
+    const totalItemsCount = docs.reduce((acc, d) => acc + d.items.length, 0);
     const missingQtyCount = docs.filter(
       (d) => (d.quantity === null || d.quantity === 0) && d.items.length === 0
     ).length;
-    return { totalCount, totalAmount, missingQtyCount };
+    return { totalCount, totalAmount, totalItemsCount, missingQtyCount };
   }, [docs]);
 
   const openEditor = (doc: DocumentRecord) => {
@@ -218,7 +238,9 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
       description: doc.description || '',
       amount: String(doc.amount ?? 0),
       quantity: doc.quantity !== null ? String(doc.quantity) : '',
-      batchQuantity: doc.batchQuantity !== null ? String(doc.batchQuantity) : '',
+      productionBatch:
+        doc.productionBatch ||
+        (doc.batchQuantity !== null && doc.batchQuantity > 0 ? String(doc.batchQuantity) : ''),
       taxAmount: String(doc.taxAmount ?? 0),
       withholdingTax: String(doc.withholdingTax ?? 0),
       discountAmount: String(doc.discountAmount ?? 0),
@@ -232,6 +254,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
         unit: it.unit || 'PCS',
         quantity: it.quantity,
         unitPrice: it.unitPrice,
+        bomRatio: it.bomRatio ?? 1,
         notes: it.notes || '',
       }))
     );
@@ -241,20 +264,35 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
     setItemsState((prev) => [
       ...prev,
       {
-        itemCode: `SKU-${String(prev.length + 1).padStart(3, '0')}`,
+        itemCode: `${slug === 'bom' ? 'MAT' : 'SKU'}-${String(prev.length + 1).padStart(3, '0')}`,
         itemName: '',
         unit: 'PCS',
         quantity: 1,
         unitPrice: 0,
+        bomRatio: 1,
       },
     ]);
+  };
+
+  const addMultipleItemRows = (count: number) => {
+    setItemsState((prev) => {
+      const added: DocumentItemRow[] = Array.from({ length: count }, (_, i) => ({
+        itemCode: `${slug === 'bom' ? 'MAT' : 'SKU'}-${String(prev.length + i + 1).padStart(3, '0')}`,
+        itemName: '',
+        unit: 'PCS',
+        quantity: 1,
+        unitPrice: 0,
+        bomRatio: 1,
+      }));
+      return [...prev, ...added];
+    });
   };
 
   const updateItemRow = (index: number, field: keyof DocumentItemRow, value: string) => {
     setItemsState((prev) =>
       prev.map((row, idx) => {
         if (idx !== index) return row;
-        if (field === 'quantity' || field === 'unitPrice') {
+        if (field === 'quantity' || field === 'unitPrice' || field === 'bomRatio') {
           return { ...row, [field]: Number(value) || 0 };
         }
         return { ...row, [field]: value };
@@ -278,7 +316,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
     setFormState((prev) => ({
       ...prev,
       quantity: String(totalQty),
-      amount: String(Math.max(0, subtotal + tax - disc)),
+      ...(isBom ? {} : { amount: String(Math.max(0, subtotal + tax - disc)) }),
     }));
   };
 
@@ -295,17 +333,14 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           documentDate: formState.documentDate || undefined,
-          vendor: formState.vendor,
+          vendor: isBom ? undefined : formState.vendor,
           description: formState.description,
-          amount: Number(formState.amount) || 0,
+          amount: isBom ? undefined : Number(formState.amount) || 0,
           quantity: formState.quantity.trim() !== '' ? Number(formState.quantity) : null,
-          batchQuantity:
-            meta.showBatchQty && formState.batchQuantity.trim() !== ''
-              ? Number(formState.batchQuantity)
-              : null,
-          taxAmount: Number(formState.taxAmount) || 0,
-          withholdingTax: Number(formState.withholdingTax) || 0,
-          discountAmount: Number(formState.discountAmount) || 0,
+          productionBatch: isBom ? formState.productionBatch.trim() || null : undefined,
+          taxAmount: isBom ? undefined : Number(formState.taxAmount) || 0,
+          withholdingTax: isBom ? undefined : Number(formState.withholdingTax) || 0,
+          discountAmount: isBom ? undefined : Number(formState.discountAmount) || 0,
           status: formState.status,
           notes: formState.notes,
           items: validItems,
@@ -399,10 +434,10 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
         </div>
         <div className="p-4 rounded-2xl bg-white dark:bg-[#12141A] border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
           <div className="text-xs font-semibold text-gray-500 dark:text-[#94A3B8]">
-            Akumulasi Nilai {meta.code}
+            {isBom ? 'Total Material Terdaftar' : `Akumulasi Nilai ${meta.code}`}
           </div>
           <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1 font-mono">
-            {formatRupiah(stats.totalAmount)}
+            {isBom ? `${stats.totalItemsCount} Material` : formatRupiah(stats.totalAmount)}
           </div>
         </div>
         <div className="p-4 rounded-2xl bg-white dark:bg-[#12141A] border border-gray-200/80 dark:border-white/[0.08] shadow-xs">
@@ -433,7 +468,11 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={`Cari nomor ${meta.code}, Flow ID, vendor, deskripsi, atau item SKU...`}
+          placeholder={
+            isBom
+              ? 'Cari nomor BOM, Flow ID, batch produksi, deskripsi, atau nama material...'
+              : `Cari nomor ${meta.code}, Flow ID, vendor, deskripsi, atau item SKU...`
+          }
           className="w-full pl-11 pr-4 py-3 bg-white dark:bg-[#12141A] rounded-xl border border-gray-200/80 dark:border-white/[0.08] text-sm text-gray-900 dark:text-[#F8FAFC] placeholder:text-gray-400 dark:placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition"
         />
       </div>
@@ -460,9 +499,9 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
               <thead className="bg-gray-50/75 dark:bg-[#1A1D24]/70 text-[11px] font-semibold text-gray-500 dark:text-[#94A3B8] uppercase tracking-wider border-b border-gray-100 dark:border-white/[0.08]">
                 <tr>
                   <th className="px-6 py-3.5">Nomor Dokumen & Alur</th>
-                  <th className="px-6 py-3.5">Vendor & Deskripsi</th>
+                  <th className="px-6 py-3.5">{isBom ? 'Batch Produksi & Deskripsi' : 'Vendor & Deskripsi'}</th>
                   <th className="px-6 py-3.5">Isi Kuantitas & Item</th>
-                  <th className="px-6 py-3.5">Nilai & Pajak</th>
+                  {!isBom && <th className="px-6 py-3.5">Nilai & Pajak</th>}
                   <th className="px-6 py-3.5">Status</th>
                   <th className="px-6 py-3.5 text-right">Aksi</th>
                 </tr>
@@ -497,10 +536,16 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                       </td>
 
                       <td className="px-6 py-4 max-w-xs">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-800 dark:text-[#F8FAFC]">
-                          <Building2 className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                          <span className="truncate">{doc.vendor || 'Vendor Umum'}</span>
-                        </div>
+                        {isBom ? (
+                          <div className="text-xs font-semibold text-gray-800 dark:text-[#F8FAFC] font-mono">
+                            {doc.productionBatch || 'Batch belum diisi'}
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-800 dark:text-[#F8FAFC]">
+                            <Building2 className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                            <span className="truncate">{doc.vendor || 'Vendor Umum'}</span>
+                          </div>
+                        )}
                         <p className="text-xs text-gray-500 dark:text-[#94A3B8] truncate mt-0.5">
                           {doc.description || doc.notes || '-'}
                         </p>
@@ -513,9 +558,9 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                               <Package className="w-3 h-3" />
                               <span>{doc.quantity ?? 0} unit</span>
                             </div>
-                            <div className="text-[11px] text-gray-500 dark:text-[#94A3B8]">
+                            <div className="text-[11px] text-gray-500 dark:text-[#94A3B8] max-w-[220px] truncate">
                               {doc.items.length > 0
-                                ? `${doc.items.length} baris item SKU`
+                                ? `${doc.items.length} material: ${doc.items.map((i) => i.itemName).join(', ')}`
                                 : 'Kuantitas header terisi'}
                             </div>
                           </div>
@@ -527,20 +572,26 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                         )}
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="font-mono font-semibold text-xs text-gray-900 dark:text-[#F8FAFC]">
-                          {formatRupiah(doc.amount)}
-                        </div>
-                        {(doc.taxAmount > 0 || doc.withholdingTax > 0) && (
-                          <div className="text-[11px] text-gray-500 dark:text-[#94A3B8] mt-0.5 font-mono">
-                            PPN {formatRupiah(doc.taxAmount)} · PPh {formatRupiah(doc.withholdingTax)}
+                      {!isBom && (
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="font-mono font-semibold text-xs text-gray-900 dark:text-[#F8FAFC]">
+                            {formatRupiah(doc.amount)}
                           </div>
-                        )}
-                      </td>
+                          {(doc.taxAmount > 0 || doc.withholdingTax > 0) && (
+                            <div className="text-[11px] text-gray-500 dark:text-[#94A3B8] mt-0.5 font-mono">
+                              PPN {formatRupiah(doc.taxAmount)} · PPh {formatRupiah(doc.withholdingTax)}
+                            </div>
+                          )}
+                        </td>
+                      )}
 
                       <td className="px-6 py-4">
                         <div className="flex flex-col gap-1">
-                          <span className="inline-flex w-fit px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-gray-100 dark:bg-[#1A1D24] text-gray-700 dark:text-[#94A3B8] border border-gray-200 dark:border-white/[0.08]">
+                          <span
+                            className={`inline-flex w-fit px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${
+                              STATUS_BADGE_CLASSES[doc.status] || STATUS_BADGE_CLASSES.DRAFT
+                            }`}
+                          >
                             {doc.status}
                           </span>
                           {doc.downstreamDocs.some((r) => r.validationStatus === 'WARNING') ||
@@ -671,17 +722,19 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
-                    Vendor / Rekanan
-                  </label>
-                  <input
-                    type="text"
-                    value={formState.vendor}
-                    onChange={(e) => setFormState((p) => ({ ...p, vendor: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-                  />
-                </div>
+                {!isBom && (
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
+                      Vendor / Rekanan
+                    </label>
+                    <input
+                      type="text"
+                      value={formState.vendor}
+                      onChange={(e) => setFormState((p) => ({ ...p, vendor: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
@@ -726,32 +779,32 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                       Batch Produksi (BOM)
                     </label>
                     <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      placeholder="Contoh: 1"
-                      value={formState.batchQuantity}
+                      type="text"
+                      placeholder="Contoh: BATCH-AIS-VT-01"
+                      value={formState.productionBatch}
                       onChange={(e) =>
-                        setFormState((p) => ({ ...p, batchQuantity: e.target.value }))
+                        setFormState((p) => ({ ...p, productionBatch: e.target.value }))
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                      className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-blue-500/40"
                     />
                   </div>
                 )}
 
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
-                    Total Nominal (IDR)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={formState.amount}
-                    onChange={(e) => setFormState((p) => ({ ...p, amount: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-                  />
-                </div>
+                {!isBom && (
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
+                      Total Nominal (IDR)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={formState.amount}
+                      onChange={(e) => setFormState((p) => ({ ...p, amount: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                    />
+                  </div>
+                )}
 
                 {meta.showTaxes && (
                   <>
@@ -826,7 +879,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                       Isi daftar barang agar 3-Way Matching & validasi kuantitas antar dokumen berjalan akurat.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {itemsState.length > 0 && (
                       <button
                         type="button"
@@ -834,35 +887,55 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 text-xs font-semibold hover:bg-blue-100 dark:hover:bg-blue-500/20 transition"
                       >
                         <Calculator className="w-3.5 h-3.5" />
-                        <span>Hitung Qty & Nominal</span>
+                        <span>{isBom ? 'Hitung Total Qty' : 'Hitung Qty & Nominal'}</span>
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => addMultipleItemRows(5)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/[0.08] bg-gray-50 dark:bg-[#1A1D24] text-gray-700 dark:text-neutral-200 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#1A1D24]/80 transition"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>+5 Material</span>
+                    </button>
                     <button
                       type="button"
                       onClick={addItemRow}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Tambah Item</span>
+                      <span>Tambah Material</span>
                     </button>
                   </div>
                 </div>
 
+                <datalist id="bom-uom-options">
+                  <option value="PCS" />
+                  <option value="UNIT" />
+                  <option value="SET" />
+                  <option value="MTR" />
+                  <option value="ROLL" />
+                  <option value="KG" />
+                  <option value="BOX" />
+                  <option value="LOT" />
+                </datalist>
+
                 {itemsState.length === 0 ? (
                   <div className="p-6 rounded-xl border border-dashed border-gray-200 dark:border-white/[0.08] text-center text-xs text-gray-500 dark:text-[#94A3B8]">
-                    Belum ada baris item SKU. Klik <strong>+ Tambah Item</strong> untuk mengisi daftar barang atau material pada dokumen ini.
+                    Belum ada baris item material. Klik <strong>+ Tambah Material</strong> atau <strong>+5 Material</strong> untuk mengisi daftar komponen/material (mis. komponen AIS VT).
                   </div>
                 ) : (
                   <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-white/[0.08]">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-gray-50 dark:bg-[#1A1D24] text-gray-500 dark:text-[#94A3B8] border-b border-gray-200 dark:border-white/[0.08]">
                         <tr>
-                          <th className="px-3 py-2">Kode SKU</th>
-                          <th className="px-3 py-2">Nama Material / Barang</th>
+                          <th className="px-3 py-2">Kode Material / SKU</th>
+                          <th className="px-3 py-2">Nama Material / Komponen</th>
                           <th className="px-3 py-2 w-20">Satuan</th>
-                          <th className="px-3 py-2 w-24">Qty</th>
-                          <th className="px-3 py-2 w-32">Harga Satuan</th>
-                          <th className="px-3 py-2 text-right">Subtotal</th>
+                          {isBom && <th className="px-3 py-2 w-20">Rasio/Unit</th>}
+                          <th className="px-3 py-2 w-24">Total Qty</th>
+                          {!isBom && <th className="px-3 py-2 w-32">Harga Satuan</th>}
+                          {!isBom && <th className="px-3 py-2 text-right">Subtotal</th>}
                           <th className="px-3 py-2 w-10"></th>
                         </tr>
                       </thead>
@@ -882,7 +955,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                               <input
                                 type="text"
                                 required
-                                placeholder="Nama barang..."
+                                placeholder="Contoh: Kabel NYAF 2.5mm / MCB / Box Panel..."
                                 value={item.itemName}
                                 onChange={(e) => updateItemRow(idx, 'itemName', e.target.value)}
                                 className="w-full px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-[#F8FAFC]"
@@ -891,11 +964,24 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                             <td className="p-2">
                               <input
                                 type="text"
+                                list="bom-uom-options"
                                 value={item.unit}
                                 onChange={(e) => updateItemRow(idx, 'unit', e.target.value)}
                                 className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-[#F8FAFC]"
                               />
                             </td>
+                            {slug === 'bom' && (
+                              <td className="p-2">
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  value={item.bomRatio ?? 1}
+                                  onChange={(e) => updateItemRow(idx, 'bomRatio', e.target.value)}
+                                  className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] font-mono text-gray-900 dark:text-[#F8FAFC]"
+                                />
+                              </td>
+                            )}
                             <td className="p-2">
                               <input
                                 type="number"
@@ -906,19 +992,23 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                                 className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] font-mono text-gray-900 dark:text-[#F8FAFC]"
                               />
                             </td>
-                            <td className="p-2">
-                              <input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                value={item.unitPrice}
-                                onChange={(e) => updateItemRow(idx, 'unitPrice', e.target.value)}
-                                className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] font-mono text-gray-900 dark:text-[#F8FAFC]"
-                              />
-                            </td>
-                            <td className="px-3 py-2 text-right font-mono font-semibold text-gray-900 dark:text-[#F8FAFC] whitespace-nowrap">
-                              {formatRupiah(item.quantity * item.unitPrice)}
-                            </td>
+                            {!isBom && (
+                              <>
+                                <td className="p-2">
+                                  <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    value={item.unitPrice}
+                                    onChange={(e) => updateItemRow(idx, 'unitPrice', e.target.value)}
+                                    className="w-full px-2 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] font-mono text-gray-900 dark:text-[#F8FAFC]"
+                                  />
+                                </td>
+                                <td className="px-3 py-2 text-right font-mono font-semibold text-gray-900 dark:text-[#F8FAFC] whitespace-nowrap">
+                                  {formatRupiah(item.quantity * item.unitPrice)}
+                                </td>
+                              </>
+                            )}
                             <td className="p-2 text-center">
                               <button
                                 type="button"
@@ -939,7 +1029,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
               {/* Notes */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
-                  Catatan Tambahan
+                  {isBom ? 'Catatan BOM' : 'Catatan Tambahan'}
                 </label>
                 <textarea
                   rows={2}
