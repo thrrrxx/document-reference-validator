@@ -16,6 +16,7 @@ export interface ReferenceItem {
   title: string;
   vendor: string;
   totalAmount: string;
+  rawAmount?: number;
   status: 'complete' | 'missing';
   flowSteps: DocumentFlowStep[];
   missingDoc?: string;

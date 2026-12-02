@@ -25,7 +25,8 @@ import {
   AlertCircle,
   Trash2,
   Plus,
-  Sparkles
+  Sparkles,
+  Pencil
 } from 'lucide-react';
 import { ReferenceItem, DocumentFlowStep, DocumentFlowCode } from '@/lib/mock-references';
 import DocumentLineageGraph from '@/components/references/DocumentLineageGraph';
@@ -53,6 +54,24 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
   const [inputDocNumber, setInputDocNumber] = useState('');
   const [selectedStepToLink, setSelectedStepToLink] = useState<DocumentFlowCode>('PR');
   const [selectedSourceDoc, setSelectedSourceDoc] = useState('');
+
+  // Modal State: Edit Alur Dokumen (Judul, Vendor, Nominal, PIC, Catatan, Nomor Dokumen)
+  const [editingFlowModal, setEditingFlowModal] = useState<ReferenceItem | null>(null);
+  const [editFlowForm, setEditFlowForm] = useState<{
+    title: string;
+    vendor: string;
+    totalAmount: string;
+    managedBy: string;
+    notes: string;
+    stepDocNumbers: Partial<Record<DocumentFlowCode, string>>;
+  }>({
+    title: '',
+    vendor: '',
+    totalAmount: '',
+    managedBy: '',
+    notes: '',
+    stepDocNumbers: {},
+  });
 
   // Modal State: Buat Alur Dokumen Baru (+ Create Flow Modal)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -301,6 +320,75 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
       }
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Terjadi kesalahan saat melengkapi dokumen');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Action: Buka Modal Edit Alur Dokumen
+  const openEditModal = (flow: ReferenceItem) => {
+    const parsedAmount =
+      flow.rawAmount !== undefined
+        ? String(flow.rawAmount)
+        : flow.totalAmount.replace(/[^0-9]/g, '');
+
+    const stepDocNumbers: Partial<Record<DocumentFlowCode, string>> = {};
+    for (const step of flow.flowSteps) {
+      if (step.status === 'present' && step.docNumber && (!step.docNumbers || step.docNumbers.length === 1)) {
+        stepDocNumbers[step.code] = step.docNumber;
+      }
+    }
+
+    setEditFlowForm({
+      title: flow.title,
+      vendor: flow.vendor,
+      totalAmount: parsedAmount,
+      managedBy: flow.managedBy || '',
+      notes: '',
+      stepDocNumbers,
+    });
+    setEditingFlowModal(flow);
+  };
+
+  // Action: Simpan Perubahan Metadata Alur Dokumen
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingFlowModal) return;
+
+    if (!editFlowForm.title.trim() || !editFlowForm.vendor.trim()) {
+      alert('Judul pengadaan dan nama vendor wajib diisi.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/references', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          flowId: editingFlowModal.id,
+          title: editFlowForm.title.trim(),
+          vendor: editFlowForm.vendor.trim(),
+          totalAmount: Number(editFlowForm.totalAmount) || 0,
+          managedBy: editFlowForm.managedBy.trim() || undefined,
+          notes: editFlowForm.notes.trim() || undefined,
+          stepDocNumbers: editFlowForm.stepDocNumbers,
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Gagal memperbarui alur dokumen');
+      }
+
+      showNotification(`Alur ${editingFlowModal.id} berhasil diperbarui!`);
+      if (selectedRef?.id === editingFlowModal.id) {
+        setSelectedRef(json.data);
+      }
+      setEditingFlowModal(null);
+      await fetchFlows();
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Terjadi kesalahan saat menyimpan perubahan');
     } finally {
       setIsSubmitting(false);
     }
@@ -623,7 +711,7 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                               : 'bg-gray-50 dark:bg-[#1A1D24] text-blue-600 dark:text-blue-400 border border-gray-200 dark:border-white/[0.08] hover:bg-blue-50 dark:hover:bg-blue-950/30'
                           }`}
                         >
-                          {ref.status === 'missing' ? '+ Lengkapi' : '+ Cabang'}
+                          {ref.status === 'missing' ? 'Lengkapi' : 'Cabang'}
                         </button>
                         <button
                           type="button"
@@ -631,6 +719,15 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                           className="text-xs px-2.5 py-1 rounded-lg border border-gray-200 dark:border-white/[0.08] text-gray-700 dark:text-neutral-200 font-medium hover:bg-gray-50 dark:hover:bg-[#1A1D24] transition"
                         >
                           Rincian
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(ref)}
+                          title="Edit alur ini (nominal, vendor, judul, PIC, & nomor dokumen)"
+                          aria-label="Edit alur ini"
+                          className="text-xs p-1.5 rounded-lg text-gray-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
@@ -662,9 +759,6 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                   <PlusCircle className="w-5 h-5 text-blue-600" />
                   <span>Buat Alur Dokumen Pengadaan Baru</span>
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">
-                  Data akan disimpan ke tabel PostgreSQL lokal (`document` & `documentReference`).
-                </p>
               </div>
               <button
                 type="button"
@@ -704,7 +798,7 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
-                    Judul Paket Pengadaan / Proyek *
+                    Judul Proyek / Batch
                   </label>
                   <input
                     type="text"
@@ -717,7 +811,7 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
-                    Nama Vendor Rekanan *
+                    Nama Pelanggan
                   </label>
                   <input
                     type="text"
@@ -1141,14 +1235,24 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
             )}
 
             <div className="pt-4 border-t border-gray-100 dark:border-white/[0.08] flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => handleDeleteFlow(selectedRef.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>Hapus Alur Dokumen</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDeleteFlow(selectedRef.id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Hapus Alur Dokumen</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEditModal(selectedRef)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit Alur</span>
+                </button>
+              </div>
 
               <button
                 type="button"
@@ -1158,6 +1262,150 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                 Tutup
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL 4: EDIT ALUR DOKUMEN (NOMINAL, VENDOR, JUDUL, PIC, CATATAN)         */}
+      {/* ========================================================================= */}
+      {editingFlowModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-[#12141A] w-full max-w-xl rounded-2xl border border-gray-200 dark:border-white/[0.08] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
+            <div className="p-6 border-b border-gray-100 dark:border-white/[0.08] flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Pencil className="w-4 h-4 text-amber-600" />
+                  <span>Edit Alur Dokumen</span>
+                </h3>
+                <p className="text-xs text-gray-500 dark:text-neutral-400 mt-0.5">
+                  Alur: <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">{editingFlowModal.id}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingFlowModal(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleEditSubmit} className="p-6 space-y-4 overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
+                    Judul Paket Pengadaan / Proyek *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editFlowForm.title}
+                    onChange={(e) => setEditFlowForm({ ...editFlowForm, title: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-[#1A1D24] rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
+                    Nama Vendor Rekanan *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editFlowForm.vendor}
+                    onChange={(e) => setEditFlowForm({ ...editFlowForm, vendor: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-[#1A1D24] rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
+                    Nominal / Nilai Kontrak (Rp) *
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={editFlowForm.totalAmount}
+                    onChange={(e) => setEditFlowForm({ ...editFlowForm, totalAmount: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-[#1A1D24] rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
+                    PIC / Pengelola
+                  </label>
+                  <input
+                    type="text"
+                    value={editFlowForm.managedBy}
+                    onChange={(e) => setEditFlowForm({ ...editFlowForm, managedBy: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-[#1A1D24] rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 mb-1">
+                  Catatan Pembaruan (Opsional)
+                </label>
+                <input
+                  type="text"
+                  value={editFlowForm.notes}
+                  onChange={(e) => setEditFlowForm({ ...editFlowForm, notes: e.target.value })}
+                  placeholder="Misal: Revisi nilai kontrak & vendor sesuai addendum PO"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-[#1A1D24] rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                />
+              </div>
+
+              {Object.keys(editFlowForm.stepDocNumbers).length > 0 && (
+                <div className="pt-2 border-t border-gray-100 dark:border-white/[0.08] space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-neutral-400">
+                    Edit Nomor Dokumen Terlampir
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {editingFlowModal.flowSteps
+                      .filter((s) => s.status === 'present' && editFlowForm.stepDocNumbers[s.code] !== undefined)
+                      .map((step) => (
+                        <div key={step.code}>
+                          <label className="block text-[11px] font-medium text-gray-600 dark:text-neutral-400 mb-1">
+                            {step.code} - {step.label}
+                          </label>
+                          <input
+                            type="text"
+                            value={editFlowForm.stepDocNumbers[step.code] || ''}
+                            onChange={(e) =>
+                              setEditFlowForm({
+                                ...editFlowForm,
+                                stepDocNumbers: {
+                                  ...editFlowForm.stepDocNumbers,
+                                  [step.code]: e.target.value,
+                                },
+                              })
+                            }
+                            className="w-full px-3 py-2 bg-gray-50 dark:bg-[#1A1D24] rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                          />
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-gray-100 dark:border-white/[0.08] flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEditingFlowModal(null)}
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 dark:text-neutral-300 hover:bg-gray-100 dark:hover:bg-[#1A1D24] transition"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 text-xs font-bold text-white hover:bg-blue-700 transition shadow-xs disabled:opacity-50"
+                >
+                  {isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -192,6 +192,7 @@ export async function getAllFlowsFromDb(): Promise<ReferenceItem[]> {
       title,
       vendor,
       totalAmount: formatRupiah(totalAmountNum),
+      rawAmount: totalAmountNum,
       status: isComplete ? 'complete' : 'missing',
       flowSteps,
       missingDoc,
@@ -718,5 +719,110 @@ export async function deleteFlowFromDb(
   });
 
   return { success: true, count: deleteResult.count };
+}
+
+/**
+ * Memperbarui metadata alur dokumen (judul, vendor, nominal, PIC, catatan, & nomor dokumen) di PostgreSQL
+ */
+export async function updateFlowInDb(data: {
+  flowId: string;
+  title: string;
+  vendor: string;
+  totalAmount: number;
+  managedBy?: string;
+  notes?: string;
+  stepDocNumbers?: Partial<Record<DocumentFlowCode, string>>;
+  performedBy?: string;
+  actorUserId?: string;
+  ipAddress?: string;
+}): Promise<ReferenceItem> {
+  // 1. Kumpulkan seluruh dokumen milik flowId ini (baik via referenceNumber maupun struktur kanonik)
+  let docs = await db.document.findMany({
+    where: { referenceNumber: data.flowId },
+  });
+
+  if (docs.length === 0 && data.flowId.startsWith('FLOW-DOC-')) {
+    const suffix = data.flowId.replace('FLOW-DOC-', '');
+    docs = await db.document.findMany({
+      where: {
+        OR: [{ id: { endsWith: suffix } }, { documentNumber: suffix }],
+      },
+    });
+  }
+
+  if (docs.length === 0) {
+    throw new Error(`Alur dokumen "${data.flowId}" tidak ditemukan di database.`);
+  }
+
+  const actorName = data.performedBy || 'User Dashboard';
+  const oldSnapshot = docs.map((d) => ({
+    id: d.id,
+    documentType: d.documentType,
+    documentNumber: d.documentNumber,
+    description: d.description,
+    vendor: d.vendor,
+    amount: Number(d.amount),
+    createdBy: d.createdBy,
+    notes: d.notes,
+  }));
+
+  await db.$transaction(async (tx) => {
+    for (const doc of docs) {
+      // Cari apakah ada pembaruan nomor dokumen untuk tahap dokumen ini
+      const matchedStep = PIPELINE_STEPS.find((s) =>
+        s.code === 'PI'
+          ? doc.documentType === DocumentType.PI || doc.documentType === DocumentType.INVOICE
+          : s.docType === doc.documentType
+      );
+      const sameTypeCount = docs.filter((d) => d.documentType === doc.documentType).length;
+      const nextDocNumber =
+        sameTypeCount === 1 && matchedStep && data.stepDocNumbers?.[matchedStep.code]?.trim()
+          ? data.stepDocNumbers[matchedStep.code]!.trim()
+          : doc.documentNumber;
+
+      await tx.document.update({
+        where: { id: doc.id },
+        data: {
+          description: data.title.trim(),
+          vendor: data.vendor.trim(),
+          amount: data.totalAmount,
+          baseCurrencyAmount: doc.currency === 'IDR' ? data.totalAmount : doc.baseCurrencyAmount,
+          createdBy: data.managedBy?.trim() || doc.createdBy,
+          notes: data.notes !== undefined && data.notes.trim() !== '' ? data.notes.trim() : doc.notes,
+          documentNumber: nextDocNumber,
+          updatedAt: new Date(),
+        },
+      });
+    }
+  });
+
+  await recordAuditLog({
+    documentId: docs[0].id,
+    entityType: 'FLOW',
+    entityId: data.flowId,
+    action: 'UPDATE_FLOW',
+    performedBy: actorName,
+    actorUserId: data.actorUserId,
+    ipAddress: data.ipAddress,
+    oldValues: oldSnapshot,
+    newValues: {
+      flowId: data.flowId,
+      title: data.title.trim(),
+      vendor: data.vendor.trim(),
+      totalAmount: data.totalAmount,
+      managedBy: data.managedBy?.trim(),
+      notes: data.notes?.trim(),
+      stepDocNumbers: data.stepDocNumbers,
+    },
+    details: { flowId: data.flowId, updatedCount: docs.length },
+  });
+
+  const allFlows = await getAllFlowsFromDb();
+  const updatedFlow = allFlows.find((f) => f.id === data.flowId);
+  if (!updatedFlow) {
+    throw new Error('Alur dokumen yang diperbarui tidak ditemukan.');
+  }
+
+  return updatedFlow;
 }
 

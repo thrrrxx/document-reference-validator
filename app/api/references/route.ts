@@ -3,6 +3,7 @@ import {
   getAllFlowsFromDb,
   createFlowInDb,
   linkDocumentToFlowInDb,
+  updateFlowInDb,
   deleteFlowFromDb,
 } from '@/lib/references-service';
 import { requireAuth, Permission } from '@/lib/auth';
@@ -42,6 +43,18 @@ const linkDocSchema = z.object({
   date: z.string().optional(),
   notes: z.string().optional(),
   performedBy: z.string().optional(),
+});
+
+const updateFlowSchema = z.object({
+  flowId: z.string().min(1, 'Flow ID wajib diisi'),
+  title: z.string().min(2, 'Judul pengadaan wajib diisi'),
+  vendor: z.string().min(2, 'Nama vendor wajib diisi'),
+  totalAmount: z.number().min(0, 'Nilai nominal harus >= 0'),
+  managedBy: z.string().optional(),
+  notes: z.string().optional(),
+  stepDocNumbers: z
+    .record(z.enum(['BOM', 'PR', 'PO', 'GRN', 'PI', 'PP']), z.string())
+    .optional(),
 });
 
 /**
@@ -154,6 +167,44 @@ export async function PATCH(request: Request) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Gagal melengkapi dokumen di database';
     console.error('[API /api/references PATCH error]:', error);
+    return NextResponse.json({ success: false, message }, { status: 500 });
+  }
+}
+
+/**
+ * PUT /api/references
+ * Memperbarui informasi alur dokumen (judul, vendor, nominal, PIC, catatan, nomor dokumen).
+ */
+export async function PUT(request: Request) {
+  const auth = await requireAuth(request, ['FLOW_CREATE']);
+  if (auth.error) return auth.error;
+
+  try {
+    const body = await request.json();
+    const parsed = updateFlowSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: 'Format data pembaruan tidak valid', errors: parsed.error.issues },
+        { status: 400 }
+      );
+    }
+
+    const updatedFlow = await updateFlowInDb({
+      ...parsed.data,
+      performedBy: auth.user.displayName,
+      actorUserId: auth.user.id,
+      ipAddress: auth.user.ipAddress,
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `Alur dokumen ${parsed.data.flowId} berhasil diperbarui`,
+      data: updatedFlow,
+    });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Gagal memperbarui alur dokumen di database';
+    console.error('[API /api/references PUT error]:', error);
     return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
