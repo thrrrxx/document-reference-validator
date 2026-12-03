@@ -175,6 +175,16 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
     notes: '',
   });
   const [itemsState, setItemsState] = useState<DocumentItemRow[]>([]);
+  const [masterItems, setMasterItems] = useState<
+    {
+      id: string;
+      itemCode: string;
+      itemName: string;
+      uom: string;
+      unitPrice: number;
+      defaultBomRatio: number;
+    }[]
+  >([]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -201,6 +211,17 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
   useEffect(() => {
     fetchDocuments();
   }, [fetchDocuments]);
+
+  useEffect(() => {
+    fetch('/api/items?activeOnly=true', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          setMasterItems(json.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const filteredDocs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -288,12 +309,44 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
     });
   };
 
+  const addMasterItemRow = (itemCode: string) => {
+    const selected = masterItems.find((m) => m.itemCode === itemCode);
+    if (!selected) return;
+    setItemsState((prev) => [
+      ...prev,
+      {
+        itemCode: selected.itemCode,
+        itemName: selected.itemName,
+        unit: selected.uom || 'PCS',
+        quantity: selected.defaultBomRatio || 1,
+        unitPrice: selected.unitPrice || 0,
+        bomRatio: selected.defaultBomRatio || 1,
+      },
+    ]);
+  };
+
   const updateItemRow = (index: number, field: keyof DocumentItemRow, value: string) => {
     setItemsState((prev) =>
       prev.map((row, idx) => {
         if (idx !== index) return row;
         if (field === 'quantity' || field === 'unitPrice' || field === 'bomRatio') {
           return { ...row, [field]: Number(value) || 0 };
+        }
+        if (field === 'itemCode') {
+          const matched = masterItems.find(
+            (m) => m.itemCode.toLowerCase() === value.trim().toLowerCase()
+          );
+          if (matched) {
+            return {
+              ...row,
+              itemCode: matched.itemCode,
+              itemName: matched.itemName,
+              unit: matched.uom || 'PCS',
+              unitPrice: matched.unitPrice || 0,
+              bomRatio: matched.defaultBomRatio || 1,
+              quantity: row.quantity || matched.defaultBomRatio || 1,
+            };
+          }
         }
         return { ...row, [field]: value };
       })
@@ -880,6 +933,22 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {masterItems.length > 0 && (
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) addMasterItemRow(e.target.value);
+                        }}
+                        className="px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 text-xs font-semibold focus:outline-none cursor-pointer"
+                      >
+                        <option value="">+ Pilih Master Material...</option>
+                        {masterItems.map((m) => (
+                          <option key={m.id} value={m.itemCode}>
+                            {m.itemCode} — {m.itemName} ({m.uom})
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {itemsState.length > 0 && (
                       <button
                         type="button"
@@ -909,15 +978,48 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                   </div>
                 </div>
 
+                <datalist id="doc-master-item-codes">
+                  {masterItems.map((m) => (
+                    <option key={m.id} value={m.itemCode}>
+                      {m.itemName} ({m.uom})
+                    </option>
+                  ))}
+                </datalist>
+
                 <datalist id="bom-uom-options">
-                  <option value="PCS" />
-                  <option value="UNIT" />
-                  <option value="SET" />
-                  <option value="MTR" />
-                  <option value="ROLL" />
-                  <option value="KG" />
-                  <option value="BOX" />
-                  <option value="LOT" />
+                  <option value="PCS">Pieces</option>
+                  <option value="UNIT">Unit</option>
+                  <option value="SET">Set</option>
+                  <option value="EA">Each</option>
+                  <option value="PAIR">Pair / Pasang</option>
+                  <option value="PACK">Pack</option>
+                  <option value="BOX">Box</option>
+                  <option value="CTN">Carton</option>
+                  <option value="PALLET">Pallet</option>
+                  <option value="LOT">Lot</option>
+                  <option value="DOZ">Dozen / Lusin</option>
+                  <option value="BAG">Bag / Sak</option>
+                  <option value="DRUM">Drum</option>
+                  <option value="CAN">Can / Kaleng</option>
+                  <option value="BTL">Bottle / Botol</option>
+                  <option value="ROLL">Roll / Gulung</option>
+                  <option value="SHEET">Sheet / Lembar</option>
+                  <option value="MM">Millimeter</option>
+                  <option value="CM">Centimeter</option>
+                  <option value="MTR">Meter</option>
+                  <option value="INCH">Inch</option>
+                  <option value="FT">Feet</option>
+                  <option value="SQM">Square Meter (m²)</option>
+                  <option value="GR">Gram</option>
+                  <option value="KG">Kilogram</option>
+                  <option value="TON">Ton</option>
+                  <option value="ML">Milliliter</option>
+                  <option value="LTR">Liter</option>
+                  <option value="CBM">Cubic Meter (m³)</option>
+                  <option value="GAL">Gallon</option>
+                  <option value="HR">Hour / Jam</option>
+                  <option value="DAY">Day / Hari</option>
+                  <option value="SVC">Service / Jasa</option>
                 </datalist>
 
                 {itemsState.length === 0 ? (
@@ -946,6 +1048,7 @@ export default function DocumentContentClient({ slug }: { slug: DocSlug }) {
                               <input
                                 type="text"
                                 required
+                                list="doc-master-item-codes"
                                 value={item.itemCode}
                                 onChange={(e) => updateItemRow(idx, 'itemCode', e.target.value)}
                                 className="w-full px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1D24] border border-gray-200 dark:border-white/[0.08] font-mono text-gray-900 dark:text-[#F8FAFC]"

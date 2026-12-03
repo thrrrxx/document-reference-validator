@@ -6,7 +6,7 @@ import {
 } from '@/lib/accurate';
 import { db } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
-import { DocumentType, DocumentStatus, ValidationStatus } from '@prisma/client';
+import { recordAuditLog } from '@/lib/audit';
 import { z } from 'zod';
 
 const saveItemSchema = z.object({
@@ -104,44 +104,47 @@ export async function POST(request: Request) {
 
     let postgreDoc = null;
 
-    // 2. Jika diminta simpan ke PostgreSQL database
+    // 2. Jika diminta simpan ke PostgreSQL database (tabel terpisah MasterItem)
     if (saveToPostgre) {
-      const generatedNo = no || (accurateResponse.r?.no as string) || `ITM-${Date.now()}`;
+      const generatedNo = (no || (accurateResponse.r?.no as string) || `ITM-${Date.now()}`).trim().toUpperCase();
       try {
-        postgreDoc = await db.document.upsert({
-          where: { documentNumber: generatedNo },
+        postgreDoc = await db.masterItem.upsert({
+          where: { itemCode: generatedNo },
           update: {
-            description: `Item AOL: ${name} (${itemType})`,
-            amount: unitPrice || 0,
-            notes: notes || undefined,
+            itemName: name,
+            itemType,
+            unitPrice: unitPrice || 0,
+            description: notes || undefined,
+            externalSystem: 'ACCURATE',
+            externalId: id ? String(id) : generatedNo,
             updatedAt: new Date(),
           },
           create: {
-            documentType: DocumentType.BOM,
-            documentNumber: generatedNo,
-            documentDate: new Date(),
-            vendor: 'Accurate Item Catalog',
-            amount: unitPrice || 0,
-            currency: 'IDR',
-            status: DocumentStatus.APPROVED,
-            validationStatus: ValidationStatus.VALID,
-            description: `Item AOL: ${name} (${itemType})`,
-            notes: notes || undefined,
-            createdBy: 'Accurate API Sync',
+            itemCode: generatedNo,
+            itemName: name,
+            itemType,
+            uom: 'PCS',
+            unitPrice: unitPrice || 0,
+            description: notes || undefined,
+            externalSystem: 'ACCURATE',
+            externalId: id ? String(id) : generatedNo,
+            createdBy: auth.user.displayName,
           },
         });
 
-        // Catat ke Audit Log PostgreSQL
-        await db.auditLog.create({
-          data: {
-            documentId: postgreDoc.id,
-            action: id ? 'UPDATE_FROM_ACCURATE' : 'CREATE_FROM_ACCURATE',
-            performedBy: 'Accurate API Integration',
-            details: JSON.stringify({ accurateResponse: accurateResponse.d }),
-          },
+        await recordAuditLog({
+          documentId: null,
+          entityType: 'MASTER_ITEM',
+          entityId: postgreDoc.id,
+          action: id ? 'UPDATE_FROM_ACCURATE' : 'CREATE_FROM_ACCURATE',
+          performedBy: auth.user.displayName,
+          actorUserId: auth.user.id,
+          ipAddress: auth.user.ipAddress,
+          newValues: { itemCode: generatedNo, itemName: name, itemType, unitPrice: unitPrice || 0 },
+          details: { accurateResponse: accurateResponse.d },
         });
       } catch (dbErr) {
-        console.warn('[PostgreSQL Save Warning]: Gagal menyimpan item ke PostgreSQL:', dbErr);
+        console.warn('[PostgreSQL Save Warning]: Gagal menyimpan item ke MasterItem PostgreSQL:', dbErr);
       }
     }
 

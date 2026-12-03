@@ -76,14 +76,14 @@ function LoginPageInner() {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-gray-50">
 
 
       {/* Hero Section - Left Side */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-sky-400 via-blue-600 to-purple-800 animate-gradient flex-col justify-between p-12">
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-sky-400 via-blue-600 to-purple-800 animate-gradient flex-col justify-between p-8 xl:p-12">
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-xs">
               <span className="text-blue-700 font-bold text-lg">V</span>
             </div>
             <h1 className="text-white text-2xl font-bold">Validex</h1>
@@ -91,18 +91,17 @@ function LoginPageInner() {
         </div>
 
 
-        {/* </div> */}
-        <div className="text-white text-justify px-50">
-          <h2 className="text-5xl font-bold mt-5 leading-tight">
+        <div className="text-white max-w-lg w-full mx-auto my-auto py-8">
+          <h2 className="text-4xl xl:text-5xl font-bold leading-tight">
             Validate. Organize. Trust.
           </h2>
-          <p className="text-blue-100  text-lg mt-6 mb-6 max-w-md leading-relaxed">
+          <p className="text-blue-100 text-base xl:text-lg mt-5 mb-6 leading-relaxed">
             Professional document reference validation for teams that care about accuracy.
             Streamline your validation workflow and maintain document integrity with confidence.
           </p>
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <div className="mt-1">
+              <div className="mt-1 shrink-0">
                 <svg className="w-5 h-5 text-green-300" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
@@ -110,7 +109,7 @@ function LoginPageInner() {
               <p className="text-blue-100">Automated reference validation</p>
             </div>
             <div className="flex items-start gap-3">
-              <div className="mt-1">
+              <div className="mt-1 shrink-0">
                 <svg className="w-5 h-5 text-green-300" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
@@ -118,7 +117,7 @@ function LoginPageInner() {
               <p className="text-blue-100">Comprehensive analytics & reporting</p>
             </div>
             <div className="flex items-start gap-3">
-              <div className="mt-1">
+              <div className="mt-1 shrink-0">
                 <svg className="w-5 h-5 text-green-300" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
@@ -135,8 +134,15 @@ function LoginPageInner() {
       </div>
 
       {/* Form Section - Right Side */}
-      <div className="flex w-full lg:w-1/2 flex-col justify-center px-8 sm:px-12 py-12">
-        <div className="max-w-md w-full mx-auto lg:mx-0">
+      <div className="flex w-full lg:w-1/2 flex-col justify-center px-6 sm:px-12 py-10">
+        <div className="max-w-md w-full mx-auto">
+          {/* Mobile Brand Header */}
+          <div className="flex lg:hidden items-center gap-2.5 mb-8">
+            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center shadow-xs">
+              <span className="text-white font-bold text-base">V</span>
+            </div>
+            <span className="text-gray-900 text-xl font-bold">Validex</span>
+          </div>
           {/* Header */}
           <div className="mb-8">
             <h2 className="text-3xl font-bold text-gray-900">Welcome Back</h2>

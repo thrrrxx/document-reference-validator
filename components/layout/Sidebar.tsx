@@ -14,7 +14,8 @@ import {
   User,
   X,
   ShieldCheck,
-  FileText
+  FileText,
+  Package
 } from 'lucide-react';
 import { useLanguage } from '@/components/i18n/LanguageContext';
 
@@ -141,13 +142,19 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
       path: '/dashboard/documents',
       icon: FileText,
       subItems: [
-        { name: 'BOM — Bill of Materials', path: '/dashboard/documents/bom' },
-        { name: 'PR — Purchase Requisition', path: '/dashboard/documents/pr' },
-        { name: 'PO — Purchase Order', path: '/dashboard/documents/po' },
-        { name: 'GRN — Goods Received Note', path: '/dashboard/documents/grn' },
-        { name: 'PI — Purchase Invoice', path: '/dashboard/documents/pi' },
-        { name: 'PP — Payment Proof', path: '/dashboard/documents/pp' },
+        { name: 'BOM - Bill of Materials', path: '/dashboard/documents/bom' },
+        { name: 'PR - Purchase Requisition', path: '/dashboard/documents/pr' },
+        { name: 'PO - Purchase Order', path: '/dashboard/documents/po' },
+        { name: 'GRN - Goods Received Note', path: '/dashboard/documents/grn' },
+        { name: 'PI - Purchase Invoice', path: '/dashboard/documents/pi' },
+        { name: 'PP - Payment Proof', path: '/dashboard/documents/pp' },
       ],
+    },
+    {
+      name: 'MasterItems',
+      label: t('Master Material', 'Master Items'),
+      path: '/dashboard/items',
+      icon: Package,
     },
     {
       name: 'Settings',
@@ -297,90 +304,120 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
           const parentActive = isParentActive(item);
 
           return (
-            <div key={item.name} className="space-y-1">
+            <div key={item.name} className="space-y-0.5">
               {hasChildren ? (
                 <div
-                  className={`group flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer select-none ${
+                  className={`group flex items-center justify-between w-full px-3 py-2 rounded-lg text-[13.5px] transition-all duration-200 ease-out active:opacity-80 cursor-pointer select-none ${
                     parentActive
-                      ? 'bg-blue-50/70 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold'
-                      : 'text-gray-600 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
+                      ? 'bg-blue-50/90 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold'
+                      : 'text-gray-700 dark:text-neutral-300 font-medium hover:bg-gray-100/80 dark:hover:bg-[#1A1D24]/80 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
                   }`}
                   onClick={() => toggleExpand(item.name)}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon
-                      className={`w-5 h-5 flex-shrink-0 transition ${
-                        parentActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-[#94A3B8] group-hover:text-gray-600 dark:group-hover:text-neutral-300'
-                      }`}
-                    />
-                    <span>{item.label}</span>
+                    <span className="relative w-5 h-5 flex items-center justify-center flex-shrink-0">
+                      <span
+                        className={`absolute w-[3px] h-4 rounded-full bg-blue-600 dark:bg-blue-400 transition-opacity duration-200 ${
+                          parentActive ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                      <Icon
+                        className={`w-[18px] h-[18px] text-gray-500 dark:text-[#94A3B8] group-hover:text-gray-700 dark:group-hover:text-neutral-200 transition-opacity duration-200 ${
+                          parentActive ? 'opacity-0' : 'opacity-100'
+                        }`}
+                      />
+                    </span>
+                    <span className="transition-transform duration-200 ease-out group-hover:translate-x-0.5">
+                      {item.label}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     {Boolean(item.badge && item.badge > 0) && (
-                      <span className="px-2 py-0.5 text-xs font-bold text-white bg-red-600 rounded-full shadow-xs">
+                      <span className="px-1.5 py-0.5 text-[11px] font-bold text-white bg-blue-600 rounded-full">
                         {item.badge}
                       </span>
                     )}
-                    <span className="text-gray-400 dark:text-[#94A3B8] transition-transform duration-200">
-                      {isExpanded ? (
-                        <ChevronDown className="w-4 h-4 text-gray-500 dark:text-[#94A3B8]" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-gray-400 dark:text-[#94A3B8]" />
-                      )}
-                    </span>
+                    <ChevronRight
+                      className={`w-4 h-4 transition-transform duration-200 ease-out ${
+                        isExpanded ? 'rotate-90' : 'rotate-0'
+                      } ${
+                        parentActive
+                          ? 'text-blue-600 dark:text-blue-400'
+                          : 'text-gray-400 dark:text-[#94A3B8]'
+                      }`}
+                    />
                   </div>
                 </div>
               ) : (
                 <Link
                   href={item.path}
                   onClick={onClose}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+                  className={`group flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] transition-all duration-200 ease-out active:opacity-80 ${
                     parentActive
-                      ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500'
-                      : 'text-gray-600 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
+                      ? 'bg-blue-50/90 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold'
+                      : 'text-gray-700 dark:text-neutral-300 font-medium hover:bg-gray-100/80 dark:hover:bg-[#1A1D24]/80 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon
-                      className={`w-5 h-5 flex-shrink-0 ${
-                        parentActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-[#94A3B8]'
-                      }`}
-                    />
-                    <span>{item.label}</span>
+                    <span className="relative w-5 h-5 flex items-center justify-center flex-shrink-0">
+                      <span
+                        className={`absolute w-[3px] h-4 rounded-full bg-blue-600 dark:bg-blue-400 transition-opacity duration-200 ${
+                          parentActive ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                      <Icon
+                        className={`w-[18px] h-[18px] text-gray-500 dark:text-[#94A3B8] group-hover:text-gray-700 dark:group-hover:text-neutral-200 transition-opacity duration-200 ${
+                          parentActive ? 'opacity-0' : 'opacity-100'
+                        }`}
+                      />
+                    </span>
+                    <span className="transition-transform duration-200 ease-out group-hover:translate-x-0.5">
+                      {item.label}
+                    </span>
                   </div>
                   {Boolean(item.badge && item.badge > 0) && (
-                    <span className="px-2 py-0.5 text-xs font-bold text-white bg-red-600 rounded-full">
+                    <span className="px-1.5 py-0.5 text-[11px] font-bold text-white bg-blue-600 rounded-full">
                       {item.badge}
                     </span>
                   )}
                 </Link>
               )}
 
-              {/* Sub-items accordion */}
-              {hasChildren && isExpanded && (
-                <div className="pl-9 pr-2 py-1 space-y-1 transition-all">
-                  {item.subItems?.map((sub) => {
-                    const active = isSubItemActive(sub.path);
-                    return (
-                      <Link
-                        key={sub.path}
-                        href={sub.path}
-                        onClick={onClose}
-                        className={`flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition ${
-                          active
-                            ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold border-l-2 border-blue-600 dark:border-blue-500'
-                            : 'text-gray-500 dark:text-[#94A3B8] hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
-                        }`}
-                      >
-                        <span className="truncate">{sub.name}</span>
-                        {Boolean(sub.badge && sub.badge > 0) && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-bold text-white bg-red-600 rounded-full">
-                            {sub.badge}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
+              {/* Smooth Accordion Sub-items tree with dashed vertical connector */}
+              {hasChildren && (
+                <div
+                  className={`grid transition-all duration-200 ease-out ${
+                    isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="ml-[21px] pl-4 py-1 space-y-0.5 border-l border-dashed border-gray-300 dark:border-white/[0.15]">
+                      {item.subItems?.map((sub) => {
+                        const active = isSubItemActive(sub.path);
+                        return (
+                          <Link
+                            key={sub.path}
+                            href={sub.path}
+                            onClick={onClose}
+                            className={`group flex items-center justify-between px-3 py-1.5 rounded-lg text-[13px] transition-all duration-200 ease-out active:opacity-80 ${
+                              active
+                                ? 'bg-blue-50/90 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold'
+                                : 'text-gray-500 dark:text-[#94A3B8] font-normal hover:bg-gray-100/80 dark:hover:bg-[#1A1D24]/80 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
+                            }`}
+                          >
+                            <span className="truncate transition-transform duration-200 ease-out group-hover:translate-x-0.5">
+                              {sub.name}
+                            </span>
+                            {Boolean(sub.badge && sub.badge > 0) && (
+                              <span className="px-1.5 py-0.5 text-[10px] font-bold text-white bg-blue-600 rounded-full">
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -399,14 +436,27 @@ function SidebarNavInner({ onClose }: { onClose: () => void }) {
         <Link
           href="/dashboard/help"
           onClick={onClose}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+          className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-[13.5px] transition-all duration-200 ease-out active:opacity-80 ${
             pathname.startsWith('/dashboard/help')
-              ? 'bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500'
-              : 'text-gray-600 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-[#1A1D24]/60 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
+              ? 'bg-blue-50/90 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-semibold'
+              : 'text-gray-700 dark:text-neutral-300 font-medium hover:bg-gray-100/80 dark:hover:bg-[#1A1D24]/80 hover:text-gray-900 dark:hover:text-[#F8FAFC]'
           }`}
         >
-          <HelpCircle className="w-5 h-5 text-gray-400 dark:text-[#94A3B8]" />
-          <span>{t('Pusat Bantuan', 'Help & Support')}</span>
+          <span className="relative w-5 h-5 flex items-center justify-center flex-shrink-0">
+            <span
+              className={`absolute w-[3px] h-4 rounded-full bg-blue-600 dark:bg-blue-400 transition-opacity duration-200 ${
+                pathname.startsWith('/dashboard/help') ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+            <HelpCircle
+              className={`w-[18px] h-[18px] text-gray-500 dark:text-[#94A3B8] group-hover:text-gray-700 dark:group-hover:text-neutral-200 transition-opacity duration-200 ${
+                pathname.startsWith('/dashboard/help') ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+          </span>
+          <span className="transition-transform duration-200 ease-out group-hover:translate-x-0.5">
+            {t('Pusat Bantuan', 'Help & Support')}
+          </span>
         </Link>
       </nav>
 

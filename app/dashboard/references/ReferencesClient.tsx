@@ -93,6 +93,21 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
   const [bomMaterials, setBomMaterials] = useState<
     { itemCode: string; itemName: string; unit: string; quantity: string; bomRatio: string }[]
   >([]);
+  const [masterItems, setMasterItems] = useState<
+    { id: string; itemCode: string; itemName: string; uom: string; unitPrice: number; defaultBomRatio: number }[]
+  >([]);
+
+  useEffect(() => {
+    if (!isCreateModalOpen) return;
+    fetch('/api/items?activeOnly=true', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          setMasterItems(json.data);
+        }
+      })
+      .catch(() => {});
+  }, [isCreateModalOpen]);
 
   // Sync with URL query parameter
   useEffect(() => {
@@ -903,26 +918,63 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                         Tambahkan berbagai material penyusun BOM ini (bisa juga diisi/diedit nanti di menu Isi Dokumen &rarr; BOM).
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBomMaterials((prev) => [
-                          ...prev,
-                          {
-                            itemCode: `MAT-${String(prev.length + 1).padStart(3, '0')}`,
-                            itemName: '',
-                            unit: 'PCS',
-                            quantity: '1',
-                            bomRatio: '1',
-                          },
-                        ])
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 transition"
-                    >
-                      <Plus className="w-3 h-3" />
-                      <span>Tambah Material</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {masterItems.length > 0 && (
+                        <select
+                          value=""
+                          onChange={(e) => {
+                            const selected = masterItems.find((m) => m.itemCode === e.target.value);
+                            if (!selected) return;
+                            setBomMaterials((prev) => [
+                              ...prev,
+                              {
+                                itemCode: selected.itemCode,
+                                itemName: selected.itemName,
+                                unit: selected.uom || 'PCS',
+                                quantity: String(selected.defaultBomRatio || 1),
+                                bomRatio: String(selected.defaultBomRatio || 1),
+                              },
+                            ]);
+                          }}
+                          className="px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 text-[11px] font-semibold focus:outline-none cursor-pointer"
+                        >
+                          <option value="">+ Pilih dari Master Material...</option>
+                          {masterItems.map((m) => (
+                            <option key={m.id} value={m.itemCode}>
+                              {m.itemCode} — {m.itemName} ({m.uom})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBomMaterials((prev) => [
+                            ...prev,
+                            {
+                              itemCode: `MAT-${String(prev.length + 1).padStart(3, '0')}`,
+                              itemName: '',
+                              unit: 'PCS',
+                              quantity: '1',
+                              bomRatio: '1',
+                            },
+                          ])
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 transition"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Tambah Material</span>
+                      </button>
+                    </div>
                   </div>
+
+                  <datalist id="master-bom-item-codes">
+                    {masterItems.map((m) => (
+                      <option key={m.id} value={m.itemCode}>
+                        {m.itemName} ({m.uom})
+                      </option>
+                    ))}
+                  </datalist>
 
                   {bomMaterials.length > 0 && (
                     <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -930,13 +982,31 @@ export default function ReferencesClient({ initialFlows = [] }: { initialFlows?:
                         <div key={idx} className="grid grid-cols-12 gap-2 items-center">
                           <input
                             type="text"
+                            list="master-bom-item-codes"
                             placeholder="Kode"
                             value={mat.itemCode}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              const code = e.target.value;
+                              const matched = masterItems.find(
+                                (m) => m.itemCode.toLowerCase() === code.trim().toLowerCase()
+                              );
                               setBomMaterials((prev) =>
-                                prev.map((r, i) => (i === idx ? { ...r, itemCode: e.target.value } : r))
-                              )
-                            }
+                                prev.map((r, i) =>
+                                  i === idx
+                                    ? matched
+                                      ? {
+                                          ...r,
+                                          itemCode: matched.itemCode,
+                                          itemName: matched.itemName,
+                                          unit: matched.uom || 'PCS',
+                                          quantity: String(matched.defaultBomRatio || 1),
+                                          bomRatio: String(matched.defaultBomRatio || 1),
+                                        }
+                                      : { ...r, itemCode: code }
+                                    : r
+                                )
+                              );
+                            }}
                             className="col-span-3 px-2.5 py-1.5 bg-gray-50 dark:bg-[#1A1D24] rounded-lg border border-gray-200 dark:border-white/[0.08] text-xs font-mono text-gray-900 dark:text-[#F8FAFC]"
                           />
                           <input

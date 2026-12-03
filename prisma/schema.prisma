@@ -287,3 +287,26 @@ model ValidationTolerance {
   @@index([category, isActive])
   @@map("validationTolerance")
 }
+
+model MasterItem {
+  id              String   @id @default(cuid())
+  itemCode        String   @unique
+  itemName        String
+  itemType        String   @default("INVENTORY")
+  uom             String   @default("PCS")
+  unitPrice       Decimal  @default(0) @db.Decimal(15, 2)
+  defaultBomRatio Decimal? @default(1) @db.Decimal(10, 4)
+  vendor          String?
+  description     String?
+  externalSystem  String?
+  externalId      String?
+  isActive        Boolean  @default(true)
+  createdBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([externalSystem, externalId])
+  @@index([itemName])
+  @@index([isActive])
+  @@map("masterItem")
+}
